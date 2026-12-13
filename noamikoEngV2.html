@@ -509,6 +509,26 @@ body.parent{color-scheme:light}
 .bucketopt svg{width:100%;height:100%}
 @media(max-width:390px){.colorcard .swatchrow{display:none}}
 
+/* ---------- Exam prep ---------- */
+.world.examcard{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:14px;min-height:96px;padding:12px 18px;text-align:right;
+  background:linear-gradient(110deg,#d5f9ef,#dcecff);box-shadow:0 5px #71c5b3,inset 0 0 0 3px #5ED6C9;color:#142045}
+.examcard .protxt{display:flex;flex-direction:column;gap:2px;flex:1}
+.examcard .protag{background:#5ED6C9}
+.readcard{font-size:clamp(54px,15vw,84px);font-weight:800;background:var(--cream);color:var(--ink);border-radius:28px;padding:10px 34px;
+  box-shadow:0 8px 0 var(--cream2),0 14px 30px rgba(0,0,0,.3);letter-spacing:2px;line-height:1.2}
+.wordopt{width:100%;min-height:84px;background:var(--cream);color:var(--ink);border-radius:22px;font-size:34px;font-weight:800;display:grid;place-items:center;padding:6px;
+  box-shadow:0 7px 0 var(--cream2),0 10px 20px rgba(0,0,0,.25)}
+.nameslots{display:flex;gap:8px;justify-content:center}
+.nslot{width:min(19vw,92px);aspect-ratio:.8;background:var(--cream);border-radius:16px;border:3px dashed #a79af8;padding:4px;display:grid;place-items:center;transition:transform .2s}
+.nslot svg{width:100%;height:100%}.nslot .ghost{width:100%;height:100%;opacity:.22}
+.nslot.filled{border-style:solid;border-color:var(--mint);animation:okPop .4s}
+.nslot.need{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,74,.5)}
+.ntiles{display:grid;grid-template-columns:repeat(3,minmax(0,110px));gap:12px;justify-content:center}
+.ntile .tile{padding:6px}
+.namewrite{display:flex;gap:6px;justify-content:center;background:var(--cream);border-radius:20px;padding:8px;margin:8px auto;max-width:360px}
+.namewrite>div{width:25%}
+.heb-opt.long{font-size:clamp(17px,4.8vw,24px);line-height:1.15}
+
 </style>
 </head>
 <body>
@@ -530,6 +550,7 @@ const BUILTIN_GH_TOKEN='';
 const CATS = {
   people:{he:'משפחה ואנשים'}, animals:{he:'חיות'}, colors:{he:'צבעים'}, numbers:{he:'מספרים'},
   home:{he:'בבית'}, objects:{he:'חפצים'}, body:{he:'חלקי הגוף'}, concepts:{he:'רגשות ומושגים'},
+  cognates:{he:'מילים דומות לעברית'}, reading:{he:'מילים לקריאה'},
   phrases:{he:'ביטויים (תוספת)'}
 };
 // v(id, en, he, cat, unit, opts)
@@ -560,7 +581,7 @@ const VOCAB = [
   V('yellow','yellow','צהוב','colors',U1+' · 1',{sim:['orange','white']}),
   V('orange','orange','כתום','colors',U1+' · 1',{letters:['N','G'],sim:['red','yellow'],hint:'כאן orange הוא הצבע הכתום'}),
   V('baby','baby','תינוק','people',U1+' · 2',{init:'b',letters:['B','A'],sim:['boy','girl']}),
-  V('bag','bag','תיק','objects',U1+' · 2',{init:'b',fin:'g',letters:['B','A','G'],sim:['box','book']}),
+  V('bag','bag','תיק','objects',U1+' · 2',{extra:{read:true},init:'b',fin:'g',letters:['B','A','G'],sim:['box','book']}),
   V('book','book','ספר','objects',U1+' · 2',{init:'b',letters:['B'],sim:['notebook','bag']}),
   V('box','box','קופסה','objects',U1+' · 2',{init:'b',letters:['B'],sim:['bag','gift']}),
   V('big','big','גדול','concepts',U1+' · 2',{init:'b',fin:'g',letters:['B','G'],sim:['small'],group:'size'}),
@@ -571,18 +592,34 @@ const VOCAB = [
   V('computer','computer','מחשב','home',U1+' · 3',{sim:['notebook','desk']}),
   V('sister','sister','אחות','people',U1+' · 3',{conflict:'girl',sim:['brother','mom','grandma']}),
   V('brother','brother','אח','people',U1+' · 3',{init:'b',letters:['B'],conflict:'boy',sim:['sister','dad','grandpa']}),
-  V('dad','dad','אבא','people',U1+' · 4',{init:'d',fin:'d',letters:['D','A'],conflict:'dad',sim:['grandpa','man','brother']}),
+  V('dad','dad','אבא','people',U1+' · 4',{extra:{read:true},init:'d',fin:'d',letters:['D','A'],conflict:'dad',sim:['grandpa','man','brother']}),
   V('desk','desk','שולחן כתיבה','home',U1+' · 4',{init:'d',letters:['D'],sim:['door','computer']}),
   V('duck','duck','ברווז','animals',U1+' · 4',{init:'d',letters:['D'],sim:['dog','cat']}),
   V('help','help','לעזור / עזרה','concepts',U1+' · 4',{heAlt:['לעזור','עזרה'],pic:null,sim:['sad','bad']}),
   V('sad','sad','עצוב','concepts',U1+' · 4',{conflict:'boy',fin:'d',letters:['A','D'],sim:['bad'],group:'feel'}),
-  V('bad','bad','רע / לא טוב','concepts',U1+' · 4',{init:'b',fin:'d',letters:['B','A','D'],pic:null,sim:['sad']}),
+  V('bad','bad','רע / לא טוב','concepts',U1+' · 4',{extra:{read:true},init:'b',fin:'d',letters:['B','A','D'],pic:null,sim:['sad']}),
   V('grandma','grandma','סבתא','people',U1+' · 5',{init:'g',letters:['G','A','N','D'],conflict:'grandma',sim:['mom','grandpa','woman']}),
   V('grandpa','grandpa','סבא','people',U1+' · 5',{init:'g',letters:['G','A','N','D'],conflict:'grandpa',sim:['dad','grandma','man']}),
   V('gift','gift','מתנה','objects',U1+' · 5',{init:'g',letters:['G'],sim:['box','bag']}),
   V('gray','gray','אפור','colors',U1+' · 5',{init:'g',letters:['G'],sim:['black','white']}),
   // added by the parent (not from the Jet 1 word list); starts with b, so it also feeds b/d practice
-  V('brown','brown','חום','colors','הוסף ע״י הורה',{init:'b',fin:'n',letters:['B','N'],sim:['orange','black','red']}),
+  V('brown','brown','חום','colors','רשימת המורה',{init:'b',fin:'n',letters:['B','N'],sim:['orange','black','red']}),
+  // ---- from the teacher's exam-prep list (Jet 1 pp. 8–52, 176–187) ----
+  V('pink','pink','ורוד','colors','רשימת המורה',{ver:'teacher',fin:null,letters:['N'],sim:['red','purple']}),
+  V('purple','purple','סגול','colors','רשימת המורה',{ver:'teacher',sim:['blue','pink']}),
+  // cognates (sound like Hebrew): exam asks to recognise the spoken word and its first letter
+  V('balloon','balloon','בלון','cognates','רשימת המורה',{ver:'teacher',init:'b',fin:'n',letters:['B','A','N'],sim:['ball','bus']}),
+  V('astronaut','astronaut','אסטרונאוט','cognates','רשימת המורה',{ver:'teacher',init:'a',letters:['A','N'],sim:['ambulance','avocado']}),
+  V('ambulance','ambulance','אמבולנס','cognates','רשימת המורה',{ver:'teacher',init:'a',letters:['A','B','N'],sim:['bus','astronaut']}),
+  V('avocado','avocado','אבוקדו','cognates','רשימת המורה',{ver:'teacher',init:'a',letters:['A','D'],sim:['apple','banana']}),
+  V('guitar','guitar','גיטרה','cognates','רשימת המורה',{ver:'teacher',init:'g',letters:['G','A'],sim:['gorilla','gift']}),
+  V('bus','bus','אוטובוס','cognates','רשימת המורה',{ver:'teacher',init:'b',letters:['B'],sim:['ambulance','balloon']}),
+  V('gorilla','gorilla','גורילה','cognates','רשימת המורה',{ver:'teacher',init:'g',letters:['G','A'],sim:['guitar','dog']}),
+  // reading words: the exam asks to READ these and say what they mean
+  V('banana','banana','בננה','reading','רשימת המורה',{ver:'teacher',init:'b',fin:null,letters:['B','A','N'],sim:['apple','avocado'],extra:{read:true}}),
+  V('ann','Ann','אן (שם)','reading','רשימת המורה',{ver:'teacher',pic:null,letters:['A','N'],extra:{read:true}}),
+  V('look','Look','תסתכל!','reading','רשימת המורה',{ver:'teacher',pic:null,extra:{read:true}}),
+  V('i_am','I am','אני','reading','רשימת המורה',{ver:'teacher',pic:null,letters:['A'],extra:{read:true}}),
   V('door','door','דלת','home',U1+' · 5',{init:'d',letters:['D'],sim:['house','desk']}),
   V('house','house','בית','home',U1+' · 5',{sim:['door']}),
   // supplementary, unverified — disabled by default; no pictures, audio + Hebrew only
@@ -591,7 +628,7 @@ const VOCAB = [
      ["What's your name?",'איך קוראים לך?'],['How are you?','מה שלומך?'],["I'm fine",'אני בסדר'],['What is it?','מה זה?']]
     .map(p=>V('ph_'+p[0].toLowerCase().replace(/[^a-z]+/g,'_'),p[0],p[1],'phrases','?',{ver:'unverified',en:false,pic:null,group:'phrases'}))
 ];
-const COLOR_HEX={black:'#2b2b35',white:'#ffffff',red:'#ee4b4b',blue:'#3d7df2',green:'#41c06b',yellow:'#ffd93b',orange:'#ff9a2e',gray:'#9a9aa8',brown:'#8b5a2b'};
+const COLOR_HEX={black:'#2b2b35',white:'#ffffff',red:'#ee4b4b',blue:'#3d7df2',green:'#41c06b',yellow:'#ffd93b',orange:'#ff9a2e',gray:'#9a9aa8',brown:'#8b5a2b',pink:'#ff8fb3',purple:'#8a5cf6'};
 
 // Letters. Letter-name audio uses TTS text chosen to force the letter name (see CONTENT_VERIFICATION.md).
 // phonemeAudio: null — no validated isolated-phoneme recordings are available, so isolated-phoneme
@@ -658,6 +695,10 @@ const GLYPH={
   b:[['M30 13 V97'],['M30 76 A20 21 0 1 1 30 77']],
   d:[['M70 66 A20 21 0 1 0 70 86'],['M70 13 V97']],
   n:[['M32 55 V97'],['M32 74 Q32 55 50 55 Q68 55 68 74 V97']],
+  O:[['M50 15 A31 41 0 1 0 50.1 15']],
+  M:[['M20 97 V15 L50 66 L80 15 V97']],
+  o:[['M50 55 A19 21 0 1 0 50.1 55']],
+  m:[['M22 55 V97'],['M22 74 Q22 55 36 55 Q50 55 50 74 V97'],['M50 74 Q50 55 64 55 Q78 55 78 74 V97']],
   g:[['M66 66 A19 20 0 1 0 66 84'],['M68 55 V106 Q68 120 49 120 Q37 120 31 113']],
 };
 // draws a letter. o: {color, lines (writing guide), anim (stroke-order animation), w}
@@ -797,6 +838,33 @@ const PIC={
    <path d="M8 52 50 14l42 38" fill="none" stroke="#c0392b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
    <rect x="64" y="20" width="9" height="16" fill="#9b6a3a" ${OL}/><rect x="42" y="66" width="16" height="26" rx="2" fill="#9b6a3a" ${OL}/>
    <rect x="26" y="56" width="12" height="12" fill="#8fd6f5" ${OL}/><rect x="62" y="56" width="12" height="12" fill="#8fd6f5" ${OL}/><circle cx="50" cy="38" r="5" fill="#8fd6f5" ${OL}/>`,
+  balloon:()=>shadow(50,95,12)+`<path d="M50 70q-6 10 2 24" fill="none" stroke="${INK}" stroke-width="2.2"/><ellipse cx="50" cy="38" rx="25" ry="31" fill="#ee4b4b" ${OL}/>
+   <path d="M45 68h10l-5 6z" fill="#ee4b4b" ${OL}/><path d="M37 22q5-9 14-10" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" fill="none"/>`,
+  astronaut:()=>shadow()+`<path d="M30 62q-11 6-9 22M70 62q11 6 9 22" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M30 62q-11 6-9 22M70 62q11 6 9 22" fill="none" stroke="#f1f3f8" stroke-width="7" stroke-linecap="round"/>
+   <rect x="33" y="80" width="13" height="12" rx="4" fill="#f1f3f8" ${OL}/><rect x="54" y="80" width="13" height="12" rx="4" fill="#f1f3f8" ${OL}/>
+   <rect x="29" y="52" width="42" height="34" rx="13" fill="#f1f3f8" ${OL}/><rect x="40" y="60" width="20" height="12" rx="3" fill="#8fc8ff" ${OL}/><circle cx="45" cy="66" r="2" fill="#ee4b4b"/><circle cx="53" cy="66" r="2" fill="#41c06b"/>
+   <circle cx="50" cy="32" r="23" fill="#f1f3f8" ${OL}/><rect x="33" y="22" width="34" height="22" rx="10" fill="#2b3f7e" ${OL}/><path d="M39 28q6-4 13-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75" fill="none"/>
+   <path d="M66 14l6-6" ${OL}/><circle cx="73" cy="7" r="3" fill="#ee4b4b" ${OL}/>`,
+  ambulance:()=>shadow(50,94,42)+`<path d="M8 38h52v46H8z" fill="#fff" ${OL}/><path d="M60 52h18l14 14v18H60z" fill="#fff" ${OL}/><path d="M66 56h10l9 10H66z" fill="#8fd6f5" ${OL}/>
+   <path d="M30 48h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#ee4b4b"/><path d="M8 76h84" stroke="#ee4b4b" stroke-width="4"/><rect x="26" y="30" width="14" height="8" rx="3" fill="#3d7df2" ${OL}/>
+   <circle cx="26" cy="86" r="8" fill="#3a3a4a" ${OL}/><circle cx="76" cy="86" r="8" fill="#3a3a4a" ${OL}/><circle cx="26" cy="86" r="3" fill="#ccc"/><circle cx="76" cy="86" r="3" fill="#ccc"/>`,
+  avocado:()=>shadow()+`<path d="M50 8c14 0 18 18 22 30 8 22 4 52-22 52S20 60 28 38C32 26 36 8 50 8z" fill="#3f7d2c" ${OL}/><path d="M50 16c10 0 13 14 16 24 6 18 3 42-16 42S28 58 34 40c3-10 6-24 16-24z" fill="#c9e58a"/>
+   <circle cx="50" cy="62" r="13" fill="#8a5a2b" ${OL}/><path d="M44 56q3-4 8-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" fill="none"/>`,
+  guitar:()=>shadow(50,94,24)+`<g transform="rotate(-28 50 52)"><rect x="46" y="8" width="8" height="40" fill="#8a5a2b" ${OL}/><rect x="42" y="2" width="16" height="11" rx="3" fill="#5a3a22" ${OL}/>
+   <circle cx="50" cy="50" r="15" fill="#d98a3a" ${OL}/><circle cx="50" cy="72" r="20" fill="#d98a3a" ${OL}/><ellipse cx="50" cy="60" rx="12" ry="9" fill="#d98a3a"/>
+   <circle cx="50" cy="60" r="6" fill="#5a3a22"/><rect x="41" y="76" width="18" height="4" rx="1" fill="#5a3a22"/><path d="M48 8V78M50 8V78M52 8V78" stroke="#fff" stroke-width=".8"/></g>`,
+  bus:()=>shadow(50,94,44)+`<rect x="5" y="26" width="90" height="56" rx="10" fill="#ffd93b" ${OL}/><path d="M5 64h90" stroke="#e0a21f" stroke-width="4"/>
+   <rect x="11" y="34" width="16" height="16" rx="3" fill="#8fd6f5" ${OL}/><rect x="31" y="34" width="16" height="16" rx="3" fill="#8fd6f5" ${OL}/><rect x="51" y="34" width="16" height="16" rx="3" fill="#8fd6f5" ${OL}/>
+   <rect x="73" y="34" width="15" height="40" rx="3" fill="#8fd6f5" ${OL}/><path d="M80.5 34v40" ${OL}/><circle cx="12" cy="70" r="3" fill="#fff" ${OL}/>
+   <circle cx="24" cy="84" r="9" fill="#3a3a4a" ${OL}/><circle cx="72" cy="84" r="9" fill="#3a3a4a" ${OL}/><circle cx="24" cy="84" r="3" fill="#ccc"/><circle cx="72" cy="84" r="3" fill="#ccc"/>`,
+  gorilla:()=>shadow()+`<path d="M26 64q-9 12-5 26M74 64q9 12 5 26" fill="none" stroke="#4a4a55" stroke-width="12" stroke-linecap="round"/>
+   <ellipse cx="50" cy="72" rx="28" ry="21" fill="#4a4a55" ${OL}/><ellipse cx="50" cy="76" rx="14" ry="12" fill="#6b6b78"/>
+   <circle cx="29" cy="36" r="5" fill="#4a4a55" ${OL}/><circle cx="71" cy="36" r="5" fill="#4a4a55" ${OL}/><circle cx="50" cy="36" r="21" fill="#4a4a55" ${OL}/>
+   <ellipse cx="50" cy="43" rx="15" ry="12" fill="#a8998d" ${OL}/><path d="M36 29q7-5 14 0M50 29q7-5 14 0" fill="none" stroke="#2b2b35" stroke-width="3.5" stroke-linecap="round"/>
+   <circle cx="43" cy="33" r="3" fill="${INK}"/><circle cx="57" cy="33" r="3" fill="${INK}"/><ellipse cx="46" cy="42" rx="2" ry="1.6" fill="${INK}"/><ellipse cx="54" cy="42" rx="2" ry="1.6" fill="${INK}"/>
+   <path d="M44 49q6 4 12 0" fill="none" ${OL}/>`,
+  banana:()=>shadow()+`<path d="M18 28q-4 42 30 56 30 10 44-8-28 6-46-10-14-14-16-38z" fill="#ffd93b" ${OL}/><path d="M18 28l-3-10 7 3z" fill="#6b4a22" ${OL}/>
+   <path d="M90 76l4-2-1 5z" fill="#6b4a22" ${OL}/><path d="M26 44q4 24 30 34" fill="none" stroke="#e0b020" stroke-width="3" stroke-linecap="round"/>`,
   sad:()=>person({type:'child',hair:'short',shirt:'#8fc8ff',pants:'#3a3480',skin:SKIN[1],mood:'sad'}),
   nose:()=>bodyFace('nose'), mouth:()=>bodyFace('mouth'),
   big:()=>sizePic(true), small:()=>sizePic(false),
@@ -1015,7 +1083,7 @@ const S={
   defaults(){ return {
     v:SCHEMA, created:Date.now(), stars:0, crystals:0,
     prefs:{speech:true,sfx:true,music:false,rate:.75,rateV2:true,letterTTS:{},enVoice:'',heVoice:'',voiceVol:1,sfxVol:.8,musicVol:.6,hebInstr:false},
-    settings:{letters:{B:true,N:true,D:true,G:true,A:true},cats:{people:true,animals:true,colors:true,numbers:true,home:true,objects:true,body:true,concepts:true,phrases:false},
+    settings:{letters:{B:true,N:true,D:true,G:true,A:true},cats:{people:true,animals:true,colors:true,numbers:true,home:true,objects:true,body:true,concepts:true,cognates:true,reading:true,phrases:false},
       words:{},custom:[],minutes:5,balance:30,balV2:true,supplementary:false},
     avatar:{headband:'#ffffff',jersey:'#e8574f',shoes:'#ffffff',robotHat:'',robotMood:'happy',robotBody:'#8FB4FF',ballColor:'#F28C28',ballPattern:'none'},
     badges:{},stickers:{},skills:{},conf:{},history:[],sessions:[],
@@ -1078,7 +1146,7 @@ const C={
 
 /* ================= LEARNING ENGINE ================= */
 const DAY=864e5;
-const SKILL_HE={name:'שם האות',upper:'אות גדולה',lower:'אות קטנה',match:'גדולה↔קטנה',visual:'זיהוי צורה',initial:'צליל ראשון',final:'צליל אחרון',phoneme:'צליל מבודד',
+const SKILL_HE={read:'קריאה',name:'שם האות',upper:'אות גדולה',lower:'אות קטנה',match:'גדולה↔קטנה',visual:'זיהוי צורה',initial:'צליל ראשון',final:'צליל אחרון',phoneme:'צליל מבודד',
   a2p:'שמיעה→תמונה',a2h:'שמיעה→עברית',h2a:'עברית→שמיעה',p2a:'תמונה→שמיעה'};
 const STATUS=['טרם תורגל','בתחילת הלמידה','בתהליך','מתקדם יפה','זוכר היטב'];
 const E={
@@ -1326,6 +1394,41 @@ GEN.colorHeb={mech:'audioCards',domain:'vocab',area:'prod',keys:()=>colorKeys('h
     const opts=colorChoices(w,n).map(x=>({id:x.id,t:'audio',play:()=>sayEn(x.en),reveal:x.en,item:x}));
     return {gen:'colorHeb',mech:'audioCards',instr:'איך אומרים את הצבע באנגלית?',key,prompt:{t:'heb',item:w},answer:w.id,opts:placeAnswer(opts,w.id),
       confType:'vocab',target:w.id,hint:{text:'הנה הצבע',pic:w},teach:{text:`${w.he} = <span class="en">${w.en}</span>`,play:()=>sayEn(w.en)},word:w}; }};
+// ---- Exam prep (teacher's list) ----
+// cognates: hear the word -> pick the picture (only cognate pictures as choices); and which letter it starts with
+const cogWords=()=>C.vocab().filter(w=>w.cat==='cognates'&&w.pic);
+GEN.cogPic={mech:'pics',domain:'vocab',area:'comp',keys:()=>cogWords().map(w=>`V.${w.id}.a2p`),
+  make(key){ const w=C.word(key.split('.')[1]); const n=E.nOptions('vocab',key);
+    const others=shuffle(cogWords().filter(x=>x.id!==w.id)); const opts=[w,...others.slice(0,n-1)].map(x=>({id:x.id,t:'pic',item:x}));
+    return {gen:'cogPic',mech:'pics',instr:'איזו מילה שמעת? (מילה שדומה לעברית!)',key,prompt:{t:'audio',play:()=>sayEn(w.en)},answer:w.id,opts:placeAnswer(opts,w.id),
+      confType:'vocab',target:w.id,hint:{text:'המילה נשמעת כמעט כמו בעברית. הקשב שוב',play:()=>sayEn(w.en,{rate:.6})},teach:{text:`<span class="en">${w.en}</span> = ${w.he}`,play:()=>sayEn(w.en)},word:w}; }};
+GEN.cogFirst={mech:'dig',domain:'letters',area:'sounds',
+  keys:()=>C.letters().filter(L=>cogWords().some(w=>w.init===L.low)).map(L=>`L.${L.id}.initial`),
+  make(key){ const L=C.letter(key.split('.')[1]); const w=rnd(cogWords().filter(x=>x.init===L.low)); if(!w) return null;
+    const ds=letterDistractors(L,E.nOptions('letters',key),E.levelFor('letters'));
+    const opts=[L.id,...ds].map(i=>{const X=C.letter(i); return {id:i,t:'letter',ch:X.low,both:X.up}});
+    return {gen:'cogFirst',mech:'dig',instr:'באיזו אות מתחילה המילה ששמעת?',key,word:w,prompt:{t:'pic',item:w,play:()=>sayEn(w.en)},answer:L.id,opts:placeAnswer(opts,L.id),
+      confType:'initial',target:L.low,hint:{text:`הקשב להתחלה: <span class="en">${w.en}</span>`,play:()=>sayEn(w.en,{rate:.6})},
+      teach:{text:`<span class="en">${w.en}</span> מתחילה ב-<span class="en">${L.up} ${L.low}</span>`,play:()=>sayEn(w.en)}}; }};
+// reading: the written word is shown (no audio first), the child picks the meaning; or hears a word and picks how it is written
+const readWords=()=>C.vocab().filter(w=>w.read);
+function lev(a,b){ a=a.toLowerCase(); b=b.toLowerCase(); const d=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return d[b.length]; }
+function readChoices(w,n){ // look-alike words first (bag / bad / dad), with some randomness
+  const pool=shuffle(readWords().filter(x=>x.id!==w.id)).sort((x,y)=>lev(w.en,x.en)-lev(w.en,y.en)+(Math.random()-.5));
+  return [w,...pool.slice(0,n-1)]; }
+GEN.readMeaning={mech:'read',domain:'vocab',area:'comp',keys:()=>readWords().map(w=>`V.${w.id}.read`),
+  make(key){ const w=C.word(key.split('.')[1]); const n=Math.max(3,E.nOptions('vocab',key));
+    const opts=readChoices(w,n).map(x=>({id:x.id,t:'heb',item:x}));
+    return {gen:'readMeaning',mech:'read',instr:'קרא את המילה. מה היא אומרת?',key,prompt:{t:'read',item:w},answer:w.id,opts:placeAnswer(opts,w.id),
+      confType:'vocab',target:w.id,hint:{text:`האות הראשונה היא <span class="en">${w.en[0]}</span>. נסה לקרוא לאט, אות אחרי אות.`},
+      teach:{text:`<span class="en">${w.en}</span> = ${w.he}`,play:()=>sayEn(w.en)},word:w}; }};
+GEN.readPick={mech:'read',domain:'vocab',area:'comp',keys:()=>readWords().map(w=>`V.${w.id}.read`),
+  make(key){ const w=C.word(key.split('.')[1]); const n=Math.max(3,E.nOptions('vocab',key));
+    const opts=readChoices(w,n).map(x=>({id:x.id,t:'word',item:x}));
+    return {gen:'readPick',mech:'read',instr:'הקשב, ומצא איך כותבים את המילה',key,prompt:{t:'audio',play:()=>sayEn(w.en)},answer:w.id,opts:placeAnswer(opts,w.id),
+      confType:'vocab',target:w.id,hint:{text:`המילה מתחילה ב-<span class="en">${w.en[0]}</span>`,play:()=>sayEn(w.en,{rate:.6})},
+      teach:{text:`כך כותבים: <span class="en">${w.en}</span> (${w.he})`,play:()=>sayEn(w.en)},word:w}; }};
 GEN.chest={mech:'chests',domain:'mixed',area:'mixed',
   keys:()=>[].concat(GEN.hunter.keys(),GEN.jungle.keys(),GEN.en2heb.keys()),
   make(key){ const g=key[0]==='L'?GEN.hunter:key.endsWith('a2p')?GEN.jungle:GEN.en2heb; const q=g.make(key); if(!q) return null;
@@ -1357,6 +1460,10 @@ const MODES={
   en2heb:{he:'מה זה אומר?',gens:['en2heb'],world:'galaxy',sticker:'s_en2heb'},
   chest:{he:'אתגר הסלים',gens:['chest'],world:'treasure',sticker:'s_chest'},
   memory:{he:'קלפי השחקנים',gens:null,world:'cave',sticker:'s_memory'},
+  name:{he:'השם שלי באנגלית',gens:null,world:'exam',sticker:'s_name'},
+  exam:{he:'מבחן תרגול',gens:['hunter','factory','first','colorPaint','jungle','en2heb','cogPic','cogFirst','readMeaning','readPick'],world:'exam',sticker:'s_exam'},
+  cognates:{he:'מילים דומות לעברית',gens:['cogPic','cogFirst'],world:'exam',sticker:'s_cog'},
+  reading:{he:'קוראים מילים',gens:['readMeaning','readPick'],world:'exam',sticker:'s_read'},
   colors:{he:'סטודיו הצבעים',gens:['colorPaint','colorSay','colorHeb'],world:'colors',sticker:'s_colors'},
   pro:{he:'ליגת המקצוענים: הכול',gens:['proJungle','proWhats','proHeb2en','proEn2heb'],world:'pro',sticker:'s_pro'},
   proListen:{he:'מקצוענים: שומעים ומבינים',gens:['proJungle','proEn2heb'],world:'pro',sticker:'s_pro'},
@@ -1396,7 +1503,7 @@ function nextQuestion(mode,ctx){
   let order=shuffle(gens);
   for(let attempt=0;attempt<8;attempt++){
     const gname=order[attempt%order.length]; const g=GEN[gname];
-    if(blocked && g.mech===blocked && mode==='daily') { if(attempt<order.length) continue; }
+    if(blocked && g.mech===blocked && (mode==='daily'||mode==='exam')) { if(attempt<order.length) continue; }
     const keys=g.keys(); if(!keys.length) continue;
     const avoid=ctx.recentKeys.slice(-4);
     const key=E.pickKey(keys,avoid); const q=g.make(key); if(q&&q.opts&&new Set(q.opts.map(o=>o.id)).size===q.opts.length) return q;
@@ -1404,7 +1511,7 @@ function nextQuestion(mode,ctx){
   // fallback
   return GEN.jungle.make(E.pickKey(GEN.jungle.keys()));
 }
-function sessionLength(mode){ if(mode==='daily') return {3:8,5:12,8:16,10:20}[S.state.settings.minutes]||12; return 8; }
+function sessionLength(mode){ if(mode==='exam') return 14; if(mode==='daily') return {3:8,5:12,8:16,10:20}[S.state.settings.minutes]||12; return 8; }
 
 /* ================= REWARDS / ACHIEVEMENTS ================= */
 const COSMETICS={
@@ -1437,7 +1544,7 @@ const BADGES=[
 // stickers = team patches: [id, name, colour, accent, icon kind]
 const STICKERS=[['s_hunter','קולע האותיות','#F28C28','#fff','letters'],['s_factory','חדר ההלבשה','#3d7df2','#FFC94A','locker'],['s_detective','השופט b/d','#2b2b35','#fff','sound'],
  ['s_lab','אולם הצלילים','#41c06b','#FFC94A','sound'],['s_first','לוח הצליל','#11182f','#FF8A5B','letters'],['s_jungle','מגרש התמונות','#e8574f','#fff','pics'],['s_whats','מה זה?','#ff8fb3','#fff','pics'],
- ['s_colors','סטודיו הצבעים','#ffffff','#e8574f','pics'],['s_heb2en','ליגת המילים','#5fb6ee','#fff','league'],['s_en2heb','מה זה אומר','#8a5cf6','#FFC94A','league'],['s_chest','אתגר הסלים','#FFC94A','#172447','shoot'],['s_memory','קלפי השחקנים','#172447','#5ED6C9','cards'],['s_daily','המשחק היומי','#F28C28','#172447','shoot'],['s_pro','ליגת המקצוענים','#172447','#FFC94A','league']];
+ ['s_exam','מבחן תרגול','#FFC94A','#e8574f','league'],['s_cog','מילים דומות','#3d7df2','#fff','pics'],['s_read','קוראים מילים','#41c06b','#fff','letters'],['s_name','השם שלי','#e8574f','#FFC94A','locker'],['s_colors','סטודיו הצבעים','#ffffff','#e8574f','pics'],['s_heb2en','ליגת המילים','#5fb6ee','#fff','league'],['s_en2heb','מה זה אומר','#8a5cf6','#FFC94A','league'],['s_chest','אתגר הסלים','#FFC94A','#172447','shoot'],['s_memory','קלפי השחקנים','#172447','#5ED6C9','cards'],['s_daily','המשחק היומי','#F28C28','#172447','shoot'],['s_pro','ליגת המקצוענים','#172447','#FFC94A','league']];
 function checkBadges(){ const s=S.state, got=[]; BADGES.forEach(b=>{ if(!s.badges[b.id]){ try{ if(b.test(s)){ s.badges[b.id]=Date.now(); got.push(b); } }catch(e){} } }); if(got.length) S.save(); return got; }
 function unlockedCosmetics(){ const out=[]; for(const k in COSMETICS) COSMETICS[k].forEach(([v,cost])=>{ if(cost>0&&S.state.stars>=cost) out.push(k+':'+v); }); return out; }
 
@@ -1691,6 +1798,8 @@ const WORLDS=[
   {id:'galaxy',he:'ליגת המילים',sub:'עברית ↔ אנגלית',icon:'league',c:'#FFC94A',games:['heb2en','en2heb']},
   {id:'cave',he:'קלפי השחקנים',sub:'משחק זיכרון',icon:'cards',c:'#5ED6C9',games:['memory']},
   {id:'treasure',he:'אתגר הסלים',sub:'אתגר מעורב',icon:'shoot',c:'#F28C28',games:['chest']},
+  {id:'exam',he:'הכנה למבחן',sub:'כל החומר מרשימת המורה',icon:'league',c:'#5ED6C9',games:['exam','cognates','reading','name','colors'],
+   note:'לפי רשימת המורה: אותיות, צבעים, מספרים 0–12, מילים דומות לעברית, אוצר מילים, קריאת מילים וכתיבת השם.'},
   {id:'colors',he:'סטודיו הצבעים',sub:'צובעים ולומדים צבעים',icon:'pics',c:'#e8574f',games:['colors']},
   {id:'pro',he:'ליגת המקצוענים',sub:'אותן מילים, רמה קשה',icon:'league',c:'#FFC94A',games:['pro','proListen','proSay'],
    note:'כאן תמיד יש 4 אפשרויות דומות, המילים נשמעות במהירות רגילה, והרמזים קטנים יותר. 15 נקודות לכל סל בניסיון הראשון!'},
@@ -1698,10 +1807,12 @@ const WORLDS=[
 const GAME_DESC={hunter:'שומעים שם של אות וקולעים את הכדור הנכון',detective:'b או d? השופט מחליט!',lab:'שם האות, וצלילים בתוך מילים',first:'באיזה צליל מתחילה המילה?',
   factory:'מתאימים חולצה של אות גדולה לקטנה',jungle:'שומעים מילה ומוצאים תמונה',whats:'רואים תמונה ובוחרים מה שומעים',heb2en:'מילה בעברית ← בוחרים באנגלית',en2heb:'שומעים באנגלית ← בוחרים בעברית',
   memory:'מוצאים זוגות של קלפים',chest:'קולעים לסל הנכון',
+  exam:'14 שאלות מכל החומר למבחן',cognates:'balloon, bus, gorilla… שומעים, מזהים ובוחרים אות ראשונה',reading:'קוראים מילה ובוחרים מה היא אומרת',name:'בונים את השם Noam אות אחרי אות',
   colors:'שומעים צבע וצובעים את החולצה',
   pro:'ערבוב של כל משחקי המילים הקשים',proListen:'שומעים מילה ובוחרים תמונה או עברית',proSay:'רואים תמונה או עברית ובוחרים מה שומעים'};
 const GAME_ICON={hunter:()=>ballLetter('a'),detective:()=>badgeArt('bd','#FF9D91'),lab:()=>whistle('#FFC94A'),first:()=>tileLetter('g'),factory:()=>jerseyLetter('B','#3d7df2'),jungle:()=>hoop(true),
   whats:()=>badgeArt('words','#FFC94A'),heb2en:()=>badgeArt('words','#5fb6ee'),en2heb:()=>badgeArt('ear','#8FB4FF'),memory:()=>badgeArt('cards','#8FB4FF'),chest:()=>worldIcon('shoot','#F28C28'),
+  exam:()=>badgeArt('flag','#5ED6C9'),cognates:()=>picFor(C.word('balloon')),reading:()=>badgeArt('letters','#83E5AF'),name:()=>jerseyLetter('N','#e8574f'),
   colors:()=>bucket('#e8574f'),
   pro:()=>TROPHY('#FFC94A'),proListen:()=>badgeArt('ear','#FFC94A'),proSay:()=>badgeArt('words','#FFC94A')};
 function bdRecommended(){ const h=S.state.history.slice(-30); return h.filter(x=>x.ch&&E.isBD(x.tg,x.ch)).length>=2; }
@@ -1757,8 +1868,9 @@ function Home(){
     <div class="pickrow"><h2>מה נתרגל היום?</h2>
     <button id="locker">${jersey(av().jersey)}השחקן שלי</button>
     <button id="badges">${badgeArt('star','#FFD66B')}ההישגים שלי</button></div>
-    <div class="worlds">${WORLDS.filter(w=>w.id!=='pro'&&w.id!=='colors').map((w,i)=>`<button class="world" data-w="${w.id}">${w.id==='letters'&&reco?'<span class="badge-reco">מומלץ!</span>':''}<span class="stamp">${worldIcon(w.icon,w.c)}</span><b>${['שמות האותיות','צלילים','גדולות וקטנות','מילים ותמונות','תרגום מילים','משחק זיכרון','אתגר הסלים'][i]}</b><small>${['שומעים ובוחרים אות','איך מתחילה המילה?','מחברים אותיות בזוגות','מוצאים את התמונה','מעברית לאנגלית ובחזרה','מוצאים זוגות קלפים','קצת מכל נושא'][i]}</small></button>`).join('')}
+    <div class="worlds">${WORLDS.filter(w=>!['pro','colors','exam'].includes(w.id)).map((w,i)=>`<button class="world" data-w="${w.id}">${w.id==='letters'&&reco?'<span class="badge-reco">מומלץ!</span>':''}<span class="stamp">${worldIcon(w.icon,w.c)}</span><b>${['שמות האותיות','צלילים','גדולות וקטנות','מילים ותמונות','תרגום מילים','משחק זיכרון','אתגר הסלים'][i]}</b><small>${['שומעים ובוחרים אות','איך מתחילה המילה?','מחברים אותיות בזוגות','מוצאים את התמונה','מעברית לאנגלית ובחזרה','מוצאים זוגות קלפים','קצת מכל נושא'][i]}</small></button>`).join('')}
     <button class="world" id="learn"><span class="stamp">${IC.book}</span><b>חזרה למבחן</b><small>כל האותיות והמילים</small></button>
+    <button class="world examcard" data-w="exam"><span class="stamp">${badgeArt('flag','#5ED6C9')}</span><span class="protxt"><b>הכנה למבחן</b><small>מבחן תרגול, מילים דומות לעברית, קריאה והשם שלי</small></span><span class="protag" dir="ltr">TEST</span></button>
     <button class="world colorcard" data-w="colors"><span class="stamp">${bucket('#e8574f')}</span><span class="protxt"><b>סטודיו הצבעים</b><small>שומעים צבע באנגלית וצובעים את החולצה</small></span><span class="swatchrow">${['red','blue','yellow','green','brown'].map(c=>`<i style="background:${COLOR_HEX[c]}"></i>`).join('')}</span></button>
     <button class="world procard" data-w="pro"><span class="stamp">${TROPHY('#FFC94A')}</span><span class="protxt"><b>ליגת המקצוענים</b><small>אותן מילים באנגלית, רמה קשה יותר</small></span><span class="protag" dir="ltr">PRO</span></button></div>
   </div>`);
@@ -1777,7 +1889,7 @@ function openWorld(w){
   const o=sheet(`<h2>${worldIcon(w.icon,w.c)}${w.he}</h2><div class="gamelist">${w.games.map(g=>`<button class="gamecard" data-g="${g}"><span class="gi">${GAME_ICON[g]()}</span><span><b>${MODES[g].he}${g==='detective'&&reco?' ⭐':''}</b><span>${GAME_DESC[g]}</span></span></button>`).join('')}</div>
     ${w.note?`<p class="note" style="font-size:15px;margin:12px 4px 0">${w.note}</p>`:''}
     <div class="row center" style="margin-top:14px"><button class="btn ghost small" style="color:var(--ink);background:#eee" data-x>סגור</button></div>`);
-  $$('[data-g]',o).forEach(b=>b.onclick=()=>{ o.remove(); startGame(b.dataset.g); });
+  $$('[data-g]',o).forEach(b=>b.onclick=()=>{ o.remove(); const g=b.dataset.g; g==='name'?NameGame():g==='memory'?Memory():startGame(g); });
   $('[data-x]',o).onclick=()=>o.remove();
 }
 function Settings(){
@@ -1839,6 +1951,7 @@ function promptHTML(q){
   if(p.t==='audio') return `<button class="speaker" id="pplay" aria-label="השמע שוב">${IC.speaker}</button>`;
   if(p.t==='letter') return `<div class="letterbig" dir="ltr">${glyph(p.ch,{lines:true})}</div>`;
   if(p.t==='pic') return `<div class="bigpic" ${p.play?'id="pplayPic" role="button" tabindex="0" aria-label="השמע"':''}>${picFor(p.item)}</div>${p.play?`<button class="speaker sm" id="pplay" aria-label="השמע שוב">${IC.speaker}</button>`:''}`;
+  if(p.t==='read') return `<div class="readcard en" dir="ltr" lang="en">${esc(p.item.en)}</div>`;
   if(p.t==='paint') return `<div class="bigpic paintpic">${paintShirt(p.hex)}</div>`;
   if(p.t==='heb') return `<div class="hebword">${esc(p.item.he)}${Audio_.hasSpeech('he')?`<button id="hebSay" aria-label="הקרא בעברית">${IC.speakerW}</button>`:''}</div>`;
   return '';
@@ -1860,12 +1973,14 @@ function optHTML(q,o,i){
   } else if(o.t==='pic'){
     if(m==='chests') face=`<div class="chest-opt">${hoop(false).replace('<svg','<svg class="ch"')}<div class="chest-label">${picFor(o.item)}</div></div>`;
     else face=`<div class="tile court-tile">${picFor(o.item)}</div>`;
+  } else if(o.t==='word'){
+    face=`<div class="wordopt en" dir="ltr" lang="en">${esc(o.item.en)}</div>`;
   } else if(o.t==='color'){
     face=`<div class="bucketopt">${bucket(o.hex)}</div>`;
   } else if(o.t==='heb'){
     const hs=Audio_.hasSpeech('he')?`<span class="hs" data-hsay role="button" aria-label="הקרא">${IC.speakerW}</span>`:'';
     if(m==='chests') face=`<div class="chest-opt">${hoop(false).replace('<svg','<svg class="ch"')}<div class="chest-label txt">${esc(o.item.he)}</div></div>`;
-    else face=`<div class="heb-opt">${esc(o.item.he)}${hs}</div>`;
+    else face=`<div class="heb-opt${o.item.he.length>8?' long':''}">${esc(o.item.he)}${hs}</div>`;
   }
   return `<button class="opt" data-id="${o.id}" data-pick aria-label="אפשרות ${i+1}">${face}</button>`;
 }
@@ -2158,6 +2273,53 @@ function Memory(){
   }
 }
 
+/* ================= NAME BUILDER (exam: write your name in English) ================= */
+// Only tapping, no typing: the child builds NOAM / Noam from shuffled letter tiles, then is invited to write it on paper.
+const CHILD_NAME='Noam';
+const NAME_TTS={n:'n',o:'oh',a:'eigh',m:'em'};
+function NameGame(round=0){
+  PRO=false; G=null;
+  const ROUNDS=[{word:CHILD_NAME.toUpperCase(),ghost:true},{word:CHILD_NAME,ghost:true},{word:CHILD_NAME,ghost:false}];
+  const R=ROUNDS[round], target=R.word.split(''), upper=round===0;
+  const extra=(upper?['B','D','G']:['b','d','g']).filter(c=>!target.includes(c)).slice(0,2);
+  const tiles=shuffle(target.concat(extra));
+  const n=el(`<div class="screen game"><div class="game-top"><button class="iconbtn" id="homeBtn" aria-label="הביתה">${IC.home}</button>
+    <span class="stepcount">סיבוב ${round+1} מתוך ${ROUNDS.length}</span><div class="progress"><i style="width:${Math.round(round/ROUNDS.length*100)}%"></i></div>${counters().split('</span>')[0]}</span></div>
+    <div class="stage">${instrHTML(round===0?'בונים את השם שלי באותיות גדולות':R.ghost?'עכשיו: אות גדולה ואז אותיות קטנות':'ועכשיו בלי עזרה! איך כותבים Noam?')}
+    <div class="nameslots" dir="ltr">${target.map((ch,i)=>`<div class="nslot" data-i="${i}">${R.ghost?`<div class="ghost">${glyph(ch)}</div>`:''}</div>`).join('')}</div>
+    <div class="ntiles" dir="ltr">${tiles.map((ch,i)=>`<button class="opt ntile" data-ch="${ch}" data-k="${i}" aria-label="${ch}"><div class="tile letter">${glyph(ch)}</div></button>`).join('')}</div>
+    <div id="teach"></div><div class="next-row" id="nextRow"></div></div></div>`);
+  mount(n); $('#homeBtn',n).onclick=Home;
+  const hs=$('[data-hs]',n); if(hs) hs.onclick=()=>sayHe('בונים את השם שלי');
+  let pos=0, mistakes=0; const tok=screenToken;
+  setTimeout(()=>{ if(tok===screenToken) sayEn(CHILD_NAME); },400);
+  $$('.ntile',n).forEach(b=>b.onclick=async()=>{
+    if(pos>=target.length||b.classList.contains('used')) return;
+    if(b.dataset.ch===target[pos]){
+      const slot=$(`.nslot[data-i="${pos}"]`,n); slot.innerHTML=glyph(target[pos]); slot.classList.add('filled');
+      b.classList.add('used','dim'); $('#teach',n).innerHTML=''; Audio_.sfx('tap'); Audio_.speak(NAME_TTS[target[pos].toLowerCase()]||target[pos].toLowerCase(),'en',{rate:.75}); pos++;
+      if(pos===target.length){ const stars=mistakes?5:10; S.state.stars+=stars; S.save(); Audio_.sfx('correct'); setTimeout(()=>Audio_.sfx('swish'),120);
+        const r=$('.nameslots',n).getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,14); flyStars($('.nameslots',n),3);
+        toast(mistakes?'כל הכבוד! בנית את השם!':'מושלם! בנית את השם בלי טעויות!','good',1600);
+        await wait(700); if(tok!==screenToken) return; await sayEn(CHILD_NAME);
+        if(round+1<ROUNDS.length) $('#nextRow',n).innerHTML=`<button class="btn mint" id="nextBtn">ממשיכים!${IC.next}</button>`, $('#nextBtn',n).onclick=()=>NameGame(round+1);
+        else nameDone(n); }
+    } else { mistakes++; b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); Audio_.sfx('soft');
+      const slot=$(`.nslot[data-i="${pos}"]`,n); slot.classList.add('need'); setTimeout(()=>slot.classList.remove('need'),900);
+      $('#teach',n).innerHTML=`<div class="teach">האות הבאה היא <span class="en" dir="ltr">${target[pos]}</span></div>`; }
+  });
+}
+function nameDone(n){
+  const s=S.state; s.counters.modes.name=(s.counters.modes.name||0)+1; let ns=!s.stickers.s_name; if(ns) s.stickers.s_name=Date.now();
+  s.sessions.push({t:Date.now(),mode:'name',n:3,first:0,assisted:0,taught:0,stars:0,ms:0}); S.save(true); confetti(60); Audio_.sfx('achieve');
+  $('#nextRow',n).innerHTML=`<div style="text-align:center;max-width:520px"><h2 style="color:var(--gold);margin:4px">יודע לבנות את השם שלך!</h2>
+   <div class="namewrite" dir="ltr">${CHILD_NAME.split('').map(ch=>`<div>${glyph(ch,{lines:true,anim:true})}</div>`).join('')}</div>
+   <p style="font-size:18px">עכשיו קח דף ועיפרון, ונסה לכתוב בעצמך: <b class="en" dir="ltr">Noam</b> — <span class="en" dir="ltr">N</span> גדולה, ואחריה <span class="en" dir="ltr">o a m</span> קטנות.</p>
+   ${ns?`<div class="acc" style="margin:6px auto">${stickerArt('s_name')}<span>סמל קבוצה חדש!</span></div>`:''}
+   <div class="row center"><button class="btn mint" id="again">עוד פעם!</button><button class="btn lav" id="home2">הביתה</button></div></div>`;
+  $('#again',n).onclick=()=>NameGame(0); $('#home2',n).onclick=Home;
+}
+
 /* ================= LEARN MODE ================= */
 function Learn(tab='letters'){
   const cats=Object.keys(CATS).filter(c=>c!=='phrases'||(S.state.settings.supplementary&&S.state.settings.cats.phrases));
@@ -2276,7 +2438,7 @@ function Parent(tab){
     return x.type==='vocab'?`${(C.word(x.target)||{}).en} → בחר ${(C.word(x.chosen)||{}).en} (${t}) ×${x.n}`:`${x.target} → בחר ${x.chosen} (${t}) ×${x.n}`; };
   const vf=tab||'all';
   const vrows=C.allVocab().filter(w=>w.cat!=='phrases'||st.supplementary).map(w=>{
-    const dirs=['a2h','a2p','h2a','p2a'].map(d=>(!w.pic&&(d==='a2p'||d==='p2a'))?-1:E.status(`V.${w.id}.${d}`));
+    const dirs=['a2h','a2p','h2a','p2a','read'].map(d=>d==='read'?(w.read?E.status(`V.${w.id}.read`):-2):(!w.pic&&(d==='a2p'||d==='p2a'))?-1:E.status(`V.${w.id}.${d}`));
     const valid=dirs.filter(x=>x>=0), any=valid.some(x=>x>0), avg=any?valid.filter(x=>x>0).reduce((a,b)=>a+b,0)/valid.filter(x=>x>0).length:0;
     const cls=!any?'none':avg<2?'need':avg<3.3?'improving':'strong'; return {w,dirs,cls};
   }).filter(r=>vf==='all'||r.cls===vf);
@@ -2307,8 +2469,8 @@ function Parent(tab){
    </table></div><p class="note">* תרגילי צליל מבודד (פונמה) מושבתים: אין הקלטות פונמות מאומתות. הצליל נלמד דרך מילים לדוגמה (צליל ראשון/אחרון). "זוכר היטב" דורש לפחות 4 הצלחות בניסיון ראשון, רצף של 3, ותרגול ביומיים שונים.</p>
    <h2>התקדמות במילים</h2>
    <div class="prow">${vo.map(f=>`<button class="pbtn ${vf===f?'':'sec'}" data-vf="${f}">${voHe[f]}</button>`).join('')}</div>
-   <div class="twrap"><table class="ptable"><tr><th>מילה</th><th>עברית</th><th>אנגלית→עברית</th><th>אנגלית→תמונה</th><th>עברית→אנגלית (שמיעה)</th><th>תמונה→אנגלית (שמיעה)</th></tr>
-   ${vrows.map(r=>`<tr><td class="en"><b>${esc(r.w.en)}</b></td><td>${esc(r.w.he)}</td>${r.dirs.map(d=>`<td>${d<0?'<span class="note">אין תמונה</span>':stBadge(d)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="6">אין מילים בסינון הזה</td></tr>'}
+   <div class="twrap"><table class="ptable"><tr><th>מילה</th><th>עברית</th><th>אנגלית→עברית</th><th>אנגלית→תמונה</th><th>עברית→אנגלית (שמיעה)</th><th>תמונה→אנגלית (שמיעה)</th><th>קריאה</th></tr>
+   ${vrows.map(r=>`<tr><td class="en"><b>${esc(r.w.en)}</b></td><td>${esc(r.w.he)}</td>${r.dirs.map(d=>`<td>${d===-2?'<span class="note">—</span>':d<0?'<span class="note">אין תמונה</span>':stBadge(d)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="7">אין מילים בסינון הזה</td></tr>'}
    </table></div>
    <div class="insight">ℹ️ <b>חשוב לדעת:</b> כל התרגילים הם בחירה מתוך אפשרויות (זיהוי). הצלחה בבחירת מילה מושמעת <b>אינה</b> מוכיחה שנועם יודע לומר את המילה בעצמו או לבטא אותה נכון. הסטטוסים מתארים זיהוי בלבד. רגעי "תחשוב רגע" מאפשרים שליפה מהזיכרון לפני הבחירה, אך אינם נמדדים כהיזכרות עצמאית.</div>
 
