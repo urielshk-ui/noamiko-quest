@@ -497,6 +497,18 @@ body.parent{background:#f5f3fb}
 body.parent{color-scheme:light}
 .parent input[type=password]{border-radius:10px;border:1px solid #ccc;padding:8px;min-height:44px;background:#fff;color:#22203a}
 
+/* ---------- Color studio ---------- */
+.world.colorcard{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:14px;min-height:96px;padding:12px 18px;text-align:right;
+  background:linear-gradient(110deg,#fff7e8,#ffe9f1 55%,#e8f3ff);box-shadow:0 5px #e0b77a;color:#142045}
+.colorcard .protxt{display:flex;flex-direction:column;gap:2px;flex:1}
+.colorcard .swatchrow{display:flex;gap:4px}.colorcard .swatchrow i{width:16px;height:30px;border-radius:8px;border:2px solid #142045}
+.paintstage{flex-direction:row;justify-content:center;align-items:center;gap:18px}
+.paintjersey{width:min(36vw,150px)}.paintjersey svg{width:100%;height:auto}
+.paintpic svg{width:100%;height:100%}
+.bucketopt{width:100%;aspect-ratio:1;background:var(--cream);border-radius:24px;padding:8px;box-shadow:0 7px 0 var(--cream2),0 10px 20px rgba(0,0,0,.25)}
+.bucketopt svg{width:100%;height:100%}
+@media(max-width:390px){.colorcard .swatchrow{display:none}}
+
 </style>
 </head>
 <body>
@@ -569,6 +581,8 @@ const VOCAB = [
   V('grandpa','grandpa','סבא','people',U1+' · 5',{init:'g',letters:['G','A','N','D'],conflict:'grandpa',sim:['dad','grandma','man']}),
   V('gift','gift','מתנה','objects',U1+' · 5',{init:'g',letters:['G'],sim:['box','bag']}),
   V('gray','gray','אפור','colors',U1+' · 5',{init:'g',letters:['G'],sim:['black','white']}),
+  // added by the parent (not from the Jet 1 word list); starts with b, so it also feeds b/d practice
+  V('brown','brown','חום','colors','הוסף ע״י הורה',{init:'b',fin:'n',letters:['B','N'],sim:['orange','black','red']}),
   V('door','door','דלת','home',U1+' · 5',{init:'d',letters:['D'],sim:['house','desk']}),
   V('house','house','בית','home',U1+' · 5',{sim:['door']}),
   // supplementary, unverified — disabled by default; no pictures, audio + Hebrew only
@@ -577,7 +591,7 @@ const VOCAB = [
      ["What's your name?",'איך קוראים לך?'],['How are you?','מה שלומך?'],["I'm fine",'אני בסדר'],['What is it?','מה זה?']]
     .map(p=>V('ph_'+p[0].toLowerCase().replace(/[^a-z]+/g,'_'),p[0],p[1],'phrases','?',{ver:'unverified',en:false,pic:null,group:'phrases'}))
 ];
-const COLOR_HEX={black:'#2b2b35',white:'#ffffff',red:'#ee4b4b',blue:'#3d7df2',green:'#41c06b',yellow:'#ffd93b',orange:'#ff9a2e',gray:'#9a9aa8'};
+const COLOR_HEX={black:'#2b2b35',white:'#ffffff',red:'#ee4b4b',blue:'#3d7df2',green:'#41c06b',yellow:'#ffd93b',orange:'#ff9a2e',gray:'#9a9aa8',brown:'#8b5a2b'};
 
 // Letters. Letter-name audio uses TTS text chosen to force the letter name (see CONTENT_VERIFICATION.md).
 // phonemeAudio: null — no validated isolated-phoneme recordings are available, so isolated-phoneme
@@ -972,6 +986,16 @@ function badgeArt(icon,c){
    <circle cx="50" cy="46" r="34" fill="${shade(c,-.25)}" ${OL}/><circle cx="50" cy="46" r="27" fill="${c}"/>
    <path d="M30 34q8-14 22-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>${ic}`);
 }
+// fully coloured shirt (colour studio): the colour fills the whole shirt, small number on the chest
+function paintShirt(c){ const light=['#ffffff','#ffd93b','#9a9aa8','#f4f6fb'].includes(c);
+  return svg('0 0 100 100',`<path d="M50 8v6" stroke="#9aa0b5" stroke-width="3"/><path d="M36 14q14-10 28 0" fill="none" stroke="#9aa0b5" stroke-width="3"/>
+   <path d="M30 16l10-2q10 10 20 0l10 2 6 10-8 6v60H32V32l-8-6z" fill="${c}" ${OL}/><path d="M40 14q10 12 20 0" fill="none" stroke="${light?INK:'#fff'}" stroke-width="3"/>
+   <text x="50" y="66" text-anchor="middle" font-size="22" font-weight="900" fill="${light?INK:'#fff'}" font-family="Arial Black,Arial,sans-serif" direction="ltr">10</text>`); }
+// paint bucket (colour studio)
+function bucket(c){ return svg('0 0 100 100',`${shadow(50,94,30)}<path d="M22 34h56l-7 54q-1 5-6 5H35q-5 0-6-5z" fill="#dfe4f0" ${OL}/>
+  <path d="M22 34h56l-2 14H24z" fill="${c}" ${OL}/><ellipse cx="50" cy="34" rx="28" ry="8" fill="${c}" ${OL}/>
+  <path d="M64 38q4 12-2 20q-3 4-5 0q-2-6 2-10" fill="${c}" ${OL}/><path d="M24 30q26-30 52 0" fill="none" stroke="#9aa0b5" stroke-width="4"/>
+  <path d="M34 40q6-3 12-3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`); }
 /* ---------- logo ---------- */
 function logo(){
   return svg('0 0 440 160',`<defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7B8"/><stop offset=".5" stop-color="#FFB347"/><stop offset="1" stop-color="#F28C28"/></linearGradient></defs>
@@ -1279,6 +1303,29 @@ const GEN={
         teach:{text:`${w.he} = <span class="en">${w.en}</span>`,play:()=>sayEn(w.en)},word:w}; }},
 };
 // treasure chest wraps other generators
+// ---- Color studio: every option is a colour, so the choice is about the colour word itself ----
+function colorChoices(w,n){
+  let pool=shuffle(C.vocab().filter(x=>x.cat==='colors'&&x.id!==w.id)); const lv=E.levelFor('vocab');
+  if(lv>=3) pool.sort((a,b)=>(w.sim.includes(b.id)?1:0)-(w.sim.includes(a.id)?1:0)); // look-alike colours first at higher levels
+  else pool.sort((a,b)=>(w.sim.includes(a.id)?1:0)-(w.sim.includes(b.id)?1:0));
+  return [w,...pool.slice(0,n-1)];
+}
+const colorKeys=d=>C.vocab().filter(x=>x.cat==='colors'&&COLOR_HEX[x.id]).map(x=>`V.${x.id}.${d}`);
+GEN.colorPaint={mech:'paint',domain:'vocab',area:'comp',keys:()=>colorKeys('a2p'),
+  make(key){ const w=C.word(key.split('.')[1]); const n=E.nOptions('vocab',key);
+    const opts=colorChoices(w,n).map(x=>({id:x.id,t:'color',hex:COLOR_HEX[x.id],item:x}));
+    return {gen:'colorPaint',mech:'paint',instr:'הקשב, ובחר דלי צבע!',key,prompt:{t:'audio',play:()=>sayEn(w.en)},answer:w.id,opts:placeAnswer(opts,w.id),
+      confType:'vocab',target:w.id,hint:{text:'הקשב שוב לאט',play:()=>sayEn(w.en,{rate:.6})},teach:{text:`<span class="en">${w.en}</span> = ${w.he}`,play:()=>sayEn(w.en)},word:w}; }};
+GEN.colorSay={mech:'audioCards',domain:'vocab',area:'prod',keys:()=>colorKeys('p2a'),
+  make(key){ const w=C.word(key.split('.')[1]); const n=Math.min(4,Math.max(3,E.nOptions('vocab',key)));
+    const opts=colorChoices(w,n).map(x=>({id:x.id,t:'audio',play:()=>sayEn(x.en),reveal:x.en,item:x}));
+    return {gen:'colorSay',mech:'audioCards',instr:'באיזה צבע החולצה? בחר מה שומעים',key,prompt:{t:'paint',hex:COLOR_HEX[w.id]},answer:w.id,opts:placeAnswer(opts,w.id),
+      confType:'vocab',target:w.id,hint:{text:`בעברית: ${w.he}`},teach:{text:`זה <span class="en">${w.en}</span> (${w.he})`,play:()=>sayEn(w.en)},word:w}; }};
+GEN.colorHeb={mech:'audioCards',domain:'vocab',area:'prod',keys:()=>colorKeys('h2a'),
+  make(key){ const w=C.word(key.split('.')[1]); const n=Math.min(4,Math.max(3,E.nOptions('vocab',key)));
+    const opts=colorChoices(w,n).map(x=>({id:x.id,t:'audio',play:()=>sayEn(x.en),reveal:x.en,item:x}));
+    return {gen:'colorHeb',mech:'audioCards',instr:'איך אומרים את הצבע באנגלית?',key,prompt:{t:'heb',item:w},answer:w.id,opts:placeAnswer(opts,w.id),
+      confType:'vocab',target:w.id,hint:{text:'הנה הצבע',pic:w},teach:{text:`${w.he} = <span class="en">${w.en}</span>`,play:()=>sayEn(w.en)},word:w}; }};
 GEN.chest={mech:'chests',domain:'mixed',area:'mixed',
   keys:()=>[].concat(GEN.hunter.keys(),GEN.jungle.keys(),GEN.en2heb.keys()),
   make(key){ const g=key[0]==='L'?GEN.hunter:key.endsWith('a2p')?GEN.jungle:GEN.en2heb; const q=g.make(key); if(!q) return null;
@@ -1310,6 +1357,7 @@ const MODES={
   en2heb:{he:'מה זה אומר?',gens:['en2heb'],world:'galaxy',sticker:'s_en2heb'},
   chest:{he:'אתגר הסלים',gens:['chest'],world:'treasure',sticker:'s_chest'},
   memory:{he:'קלפי השחקנים',gens:null,world:'cave',sticker:'s_memory'},
+  colors:{he:'סטודיו הצבעים',gens:['colorPaint','colorSay','colorHeb'],world:'colors',sticker:'s_colors'},
   pro:{he:'ליגת המקצוענים: הכול',gens:['proJungle','proWhats','proHeb2en','proEn2heb'],world:'pro',sticker:'s_pro'},
   proListen:{he:'מקצוענים: שומעים ומבינים',gens:['proJungle','proEn2heb'],world:'pro',sticker:'s_pro'},
   proSay:{he:'מקצוענים: איך אומרים?',gens:['proWhats','proHeb2en'],world:'pro',sticker:'s_pro'},
@@ -1389,7 +1437,7 @@ const BADGES=[
 // stickers = team patches: [id, name, colour, accent, icon kind]
 const STICKERS=[['s_hunter','קולע האותיות','#F28C28','#fff','letters'],['s_factory','חדר ההלבשה','#3d7df2','#FFC94A','locker'],['s_detective','השופט b/d','#2b2b35','#fff','sound'],
  ['s_lab','אולם הצלילים','#41c06b','#FFC94A','sound'],['s_first','לוח הצליל','#11182f','#FF8A5B','letters'],['s_jungle','מגרש התמונות','#e8574f','#fff','pics'],['s_whats','מה זה?','#ff8fb3','#fff','pics'],
- ['s_heb2en','ליגת המילים','#5fb6ee','#fff','league'],['s_en2heb','מה זה אומר','#8a5cf6','#FFC94A','league'],['s_chest','אתגר הסלים','#FFC94A','#172447','shoot'],['s_memory','קלפי השחקנים','#172447','#5ED6C9','cards'],['s_daily','המשחק היומי','#F28C28','#172447','shoot'],['s_pro','ליגת המקצוענים','#172447','#FFC94A','league']];
+ ['s_colors','סטודיו הצבעים','#ffffff','#e8574f','pics'],['s_heb2en','ליגת המילים','#5fb6ee','#fff','league'],['s_en2heb','מה זה אומר','#8a5cf6','#FFC94A','league'],['s_chest','אתגר הסלים','#FFC94A','#172447','shoot'],['s_memory','קלפי השחקנים','#172447','#5ED6C9','cards'],['s_daily','המשחק היומי','#F28C28','#172447','shoot'],['s_pro','ליגת המקצוענים','#172447','#FFC94A','league']];
 function checkBadges(){ const s=S.state, got=[]; BADGES.forEach(b=>{ if(!s.badges[b.id]){ try{ if(b.test(s)){ s.badges[b.id]=Date.now(); got.push(b); } }catch(e){} } }); if(got.length) S.save(); return got; }
 function unlockedCosmetics(){ const out=[]; for(const k in COSMETICS) COSMETICS[k].forEach(([v,cost])=>{ if(cost>0&&S.state.stars>=cost) out.push(k+':'+v); }); return out; }
 
@@ -1643,15 +1691,18 @@ const WORLDS=[
   {id:'galaxy',he:'ליגת המילים',sub:'עברית ↔ אנגלית',icon:'league',c:'#FFC94A',games:['heb2en','en2heb']},
   {id:'cave',he:'קלפי השחקנים',sub:'משחק זיכרון',icon:'cards',c:'#5ED6C9',games:['memory']},
   {id:'treasure',he:'אתגר הסלים',sub:'אתגר מעורב',icon:'shoot',c:'#F28C28',games:['chest']},
+  {id:'colors',he:'סטודיו הצבעים',sub:'צובעים ולומדים צבעים',icon:'pics',c:'#e8574f',games:['colors']},
   {id:'pro',he:'ליגת המקצוענים',sub:'אותן מילים, רמה קשה',icon:'league',c:'#FFC94A',games:['pro','proListen','proSay'],
    note:'כאן תמיד יש 4 אפשרויות דומות, המילים נשמעות במהירות רגילה, והרמזים קטנים יותר. 15 נקודות לכל סל בניסיון הראשון!'},
 ];
 const GAME_DESC={hunter:'שומעים שם של אות וקולעים את הכדור הנכון',detective:'b או d? השופט מחליט!',lab:'שם האות, וצלילים בתוך מילים',first:'באיזה צליל מתחילה המילה?',
   factory:'מתאימים חולצה של אות גדולה לקטנה',jungle:'שומעים מילה ומוצאים תמונה',whats:'רואים תמונה ובוחרים מה שומעים',heb2en:'מילה בעברית ← בוחרים באנגלית',en2heb:'שומעים באנגלית ← בוחרים בעברית',
   memory:'מוצאים זוגות של קלפים',chest:'קולעים לסל הנכון',
+  colors:'שומעים צבע וצובעים את החולצה',
   pro:'ערבוב של כל משחקי המילים הקשים',proListen:'שומעים מילה ובוחרים תמונה או עברית',proSay:'רואים תמונה או עברית ובוחרים מה שומעים'};
 const GAME_ICON={hunter:()=>ballLetter('a'),detective:()=>badgeArt('bd','#FF9D91'),lab:()=>whistle('#FFC94A'),first:()=>tileLetter('g'),factory:()=>jerseyLetter('B','#3d7df2'),jungle:()=>hoop(true),
   whats:()=>badgeArt('words','#FFC94A'),heb2en:()=>badgeArt('words','#5fb6ee'),en2heb:()=>badgeArt('ear','#8FB4FF'),memory:()=>badgeArt('cards','#8FB4FF'),chest:()=>worldIcon('shoot','#F28C28'),
+  colors:()=>bucket('#e8574f'),
   pro:()=>TROPHY('#FFC94A'),proListen:()=>badgeArt('ear','#FFC94A'),proSay:()=>badgeArt('words','#FFC94A')};
 function bdRecommended(){ const h=S.state.history.slice(-30); return h.filter(x=>x.ch&&E.isBD(x.tg,x.ch)).length>=2; }
 
@@ -1706,8 +1757,9 @@ function Home(){
     <div class="pickrow"><h2>מה נתרגל היום?</h2>
     <button id="locker">${jersey(av().jersey)}השחקן שלי</button>
     <button id="badges">${badgeArt('star','#FFD66B')}ההישגים שלי</button></div>
-    <div class="worlds">${WORLDS.filter(w=>w.id!=='pro').map((w,i)=>`<button class="world" data-w="${w.id}">${w.id==='letters'&&reco?'<span class="badge-reco">מומלץ!</span>':''}<span class="stamp">${worldIcon(w.icon,w.c)}</span><b>${['שמות האותיות','צלילים','גדולות וקטנות','מילים ותמונות','תרגום מילים','משחק זיכרון','אתגר הסלים'][i]}</b><small>${['שומעים ובוחרים אות','איך מתחילה המילה?','מחברים אותיות בזוגות','מוצאים את התמונה','מעברית לאנגלית ובחזרה','מוצאים זוגות קלפים','קצת מכל נושא'][i]}</small></button>`).join('')}
+    <div class="worlds">${WORLDS.filter(w=>w.id!=='pro'&&w.id!=='colors').map((w,i)=>`<button class="world" data-w="${w.id}">${w.id==='letters'&&reco?'<span class="badge-reco">מומלץ!</span>':''}<span class="stamp">${worldIcon(w.icon,w.c)}</span><b>${['שמות האותיות','צלילים','גדולות וקטנות','מילים ותמונות','תרגום מילים','משחק זיכרון','אתגר הסלים'][i]}</b><small>${['שומעים ובוחרים אות','איך מתחילה המילה?','מחברים אותיות בזוגות','מוצאים את התמונה','מעברית לאנגלית ובחזרה','מוצאים זוגות קלפים','קצת מכל נושא'][i]}</small></button>`).join('')}
     <button class="world" id="learn"><span class="stamp">${IC.book}</span><b>חזרה למבחן</b><small>כל האותיות והמילים</small></button>
+    <button class="world colorcard" data-w="colors"><span class="stamp">${bucket('#e8574f')}</span><span class="protxt"><b>סטודיו הצבעים</b><small>שומעים צבע באנגלית וצובעים את החולצה</small></span><span class="swatchrow">${['red','blue','yellow','green','brown'].map(c=>`<i style="background:${COLOR_HEX[c]}"></i>`).join('')}</span></button>
     <button class="world procard" data-w="pro"><span class="stamp">${TROPHY('#FFC94A')}</span><span class="protxt"><b>ליגת המקצוענים</b><small>אותן מילים באנגלית, רמה קשה יותר</small></span><span class="protag" dir="ltr">PRO</span></button></div>
   </div>`);
   $('#play',n).onclick=()=>startGame('daily');
@@ -1787,6 +1839,7 @@ function promptHTML(q){
   if(p.t==='audio') return `<button class="speaker" id="pplay" aria-label="השמע שוב">${IC.speaker}</button>`;
   if(p.t==='letter') return `<div class="letterbig" dir="ltr">${glyph(p.ch,{lines:true})}</div>`;
   if(p.t==='pic') return `<div class="bigpic" ${p.play?'id="pplayPic" role="button" tabindex="0" aria-label="השמע"':''}>${picFor(p.item)}</div>${p.play?`<button class="speaker sm" id="pplay" aria-label="השמע שוב">${IC.speaker}</button>`:''}`;
+  if(p.t==='paint') return `<div class="bigpic paintpic">${paintShirt(p.hex)}</div>`;
   if(p.t==='heb') return `<div class="hebword">${esc(p.item.he)}${Audio_.hasSpeech('he')?`<button id="hebSay" aria-label="הקרא בעברית">${IC.speakerW}</button>`:''}</div>`;
   return '';
 }
@@ -1807,6 +1860,8 @@ function optHTML(q,o,i){
   } else if(o.t==='pic'){
     if(m==='chests') face=`<div class="chest-opt">${hoop(false).replace('<svg','<svg class="ch"')}<div class="chest-label">${picFor(o.item)}</div></div>`;
     else face=`<div class="tile court-tile">${picFor(o.item)}</div>`;
+  } else if(o.t==='color'){
+    face=`<div class="bucketopt">${bucket(o.hex)}</div>`;
   } else if(o.t==='heb'){
     const hs=Audio_.hasSpeech('he')?`<span class="hs" data-hsay role="button" aria-label="הקרא">${IC.speakerW}</span>`:'';
     if(m==='chests') face=`<div class="chest-opt">${hoop(false).replace('<svg','<svg class="ch"')}<div class="chest-label txt">${esc(o.item.he)}</div></div>`;
@@ -1824,6 +1879,7 @@ function renderQ(q){
   if(m==='crystals') body+=`<div class="qzone">${promptHTML(q)}</div><div class="space-field">${opts}<div class="hunter-ship">${hoop(false)}</div></div>`;
   else if(m==='robot') body+=`<div class="factory"><div class="robo-wrap" id="robot">${robotWithPanel(q.prompt.ch,false)}</div><div class="belt">${opts}</div></div>`;
   else if(m==='lens') body+=(q.clue?mnemoHTML():'')+`<div class="qzone">${promptHTML(q)}</div>${opts}`;
+  else if(m==='paint') body+=`<div class="qzone paintstage"><div class="paintjersey" id="paintJersey">${paintShirt('#f4f6fb')}</div>${promptHTML(q)}</div>${opts}`;
   else if(m==='dig') body+=`<div class="qzone">${promptHTML(q)}</div>${opts}`;
   else if(m==='lab') body+=`<div class="lab"><div class="qzone">${q.prompt.t==='letter'?`<div class="row center">${promptHTML(q)}</div>`:promptHTML(q)}</div><div style="height:12px"></div>${opts}</div>`;
   else if(m==='audioCards'&&q.recall) body+=`<div class="qzone">${promptHTML(q)}</div><div class="recall-box" id="recall"><div class="think">תחשוב רגע בראש… איך אומרים את זה באנגלית?</div><button class="btn mint" id="ready">אני מוכן לבחור</button></div><div id="optsWrap" hidden>${opts}</div>`;
@@ -1930,6 +1986,7 @@ function mechCelebrate(q,btn){
   if(q.mech==='crystals'&&!RM){ const shipEl=$('.hunter-ship'); if(shipEl&&shipEl.getBoundingClientRect().width){ const a=btn.getBoundingClientRect(), b=shipEl.getBoundingClientRect(); btn.classList.add('flyto'); btn.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top-(a.top+a.height/2)}px) scale(.3)`; btn.style.opacity='0'; setTimeout(()=>{ Audio_.sfx('crystal'); shipEl.innerHTML=hoop(true); shipEl.classList.add('bump'); },650);} }
   if(q.mech==='crystals'&&RM){ const h=$('.hunter-ship'); if(h) h.innerHTML=hoop(true); Audio_.sfx('crystal'); }
   if(q.mech==='chests'){ const ch=$('svg.ch',btn); if(ch) ch.outerHTML=hoop(true).replace('<svg','<svg class="ch"'); Audio_.sfx('chest'); }
+  if(q.mech==='paint'){ const j=$('#paintJersey'); const ans=q.opts.find(o=>o.id===q.answer); if(j&&ans){ j.innerHTML=paintShirt(ans.hex); j.classList.remove('bump'); void j.offsetWidth; j.classList.add('bump'); } Audio_.sfx('robot'); }
   if(q.mech==='dig'){ const z=$('.qzone'); z&&z.insertAdjacentHTML('beforeend',`<div style="width:80px;animation:okPop .6s">${TROPHY()}</div>`); Audio_.sfx('achieve'); }
 }
 async function teach(q,tok){
