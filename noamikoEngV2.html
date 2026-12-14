@@ -576,6 +576,30 @@ body.parent{color-scheme:light}
 }
 .acard .wordreveal{max-width:100%;overflow-wrap:anywhere;text-align:center;font-size:clamp(17px,5.6vw,26px);line-height:1.1}
 .sw .lk.two{font-size:10px;white-space:nowrap;right:50%;transform:translateX(50%)}
+/* ---------- class edition: who is playing ---------- */
+.who{align-items:center;text-align:center;gap:10px}
+.whohead{display:flex;flex-direction:column;align-items:center;gap:6px}.whohead h1{margin:4px 0 0;font-size:clamp(26px,7vw,36px)}.whohead p{margin:0;font-size:19px}
+.whohead .brand{justify-content:center}
+.whogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;width:100%;max-width:640px}
+.whocard{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:24px;padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px}
+.whocard b{font-size:19px}.whocard.new{border-style:dashed}
+.wav{width:84px;height:100px;display:grid;place-items:center}.wav svg{width:100%;height:100%}
+.wav.plus{font-size:64px;font-weight:300;color:var(--mint)}.wav.big{width:110px;height:130px}
+.savewarn{background:#fff4d6;color:#4a3a00;border-radius:16px;padding:10px 14px;font-size:15px;max-width:640px;text-align:right}
+.savewarn.bad{background:#ffe0dd;color:#7a1d16;font-weight:700}
+.picpad{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:10px;justify-content:center;margin:6px auto}
+.picbtn{background:var(--cream);border-radius:20px;padding:8px;aspect-ratio:1;box-shadow:0 5px 0 var(--cream2)}.picbtn svg{width:100%;height:100%}
+.picbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--cream2)}
+.codeslots{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.codeslots span{width:64px;height:64px;border-radius:16px;border:3px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.08);padding:4px;display:grid;place-items:center}
+.codeslots span svg{width:100%;height:100%}.codeslots span:not(:empty){background:var(--cream);border-style:solid;border-color:var(--mint)}
+.codeslots.wrong{animation:wiggle .45s ease}
+.newform{display:flex;flex-direction:column;gap:14px;width:100%;max-width:520px;text-align:right}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:19px;font-weight:800}.fl small{font-weight:600;font-size:13px;opacity:.75}
+.fl input{font:inherit;font-size:22px;padding:10px 14px;border-radius:16px;border:3px solid rgba(255,255,255,.3);background:#fff;color:var(--ink);min-height:52px;user-select:text;-webkit-user-select:text}
+.gbtn{min-width:110px;background:rgba(255,255,255,.14);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}.gbtn.on{box-shadow:0 0 0 4px #fff,0 5px 0 #c98f22;background:var(--gold);color:var(--ink)}
+.ptable .mini{display:inline-flex;gap:4px}.ptable .mini svg{width:34px;height:34px}
+.nameslots{flex-wrap:wrap}.nslot{width:min(calc((100vw - 70px) / var(--n,4)),92px)}
 
 </style>
 </head>
@@ -589,6 +613,8 @@ body.parent{color-scheme:light}
 // Built-in GitHub token for cloud save (gist permission). Anyone who has this file can read it.
 // Do NOT upload this file to a public GitHub repository: GitHub detects tokens there and cancels them.
 // To change or remove: edit this line and run build.py (or set it to '').
+// Which copy this is: 'noam' (Noam's own, cloud save) or 'class' (classmates: name + picture code, saved on the device).
+const EDITION='noam';
 const BUILTIN_GH_TOKEN=['t0W4C2','jxDNfc','H7N93k','yszxFM','4AQDBo','mZ8w9N','_phg'].join('').split('').reverse().join('');
 
 /* ================= CURRICULUM DATA (UI-independent) ================= */
@@ -1044,6 +1070,7 @@ function player(o={}){
    <path d="M32 52q-10 6-10 22" fill="none" stroke="${skin}" stroke-width="8" stroke-linecap="round"/><path d="M68 52q10 4 12 16" fill="none" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
    <g transform="translate(70 58) scale(.26)">${ballBody(o.ball||'#F28C28',o.pattern)}</g>
    <rect x="46" y="31" width="8" height="8" fill="${skin}"/>
+   ${o.girl?`<path d="M60 12q16 0 16 16q0 12-8 18q2-12-6-20z" fill="#5a3a22" ${OL}/><circle cx="63" cy="14" r="3" fill="#ff8fb3" ${OL}/>`:''}
    <circle cx="50" cy="22" r="15" fill="${skin}" ${OL}/>
    <path d="M35 20q1-15 15-14t15 14q-6-5-11-4-4 2-8 1-6 0-11 3z" fill="#5a3a22" ${OL}/>
    ${o.hat?'':`<rect x="34" y="13" width="32" height="7" rx="3.5" fill="${paint(hb)}" ${OL}/>`}
@@ -1191,7 +1218,9 @@ function bgScene(id){
 }
 
 /* ================= STORAGE ================= */
-const STORE_KEY='noamikoQuest.v1', SCHEMA=1;
+// class edition: each child has their own key (englishQuest.p.<id>), set when they log in
+let STORE_KEY=EDITION==='class'?'englishQuest.none':'noamikoQuest.v1';
+const SCHEMA=1;
 const S={
   persistent:false, state:null, _t:null,
   defaults(){ return {
@@ -1227,7 +1256,7 @@ const S={
   // keep=true: just write what we have (page closing) — not a new change, so it must not look "newer" to other devices
   save(now,keep){
     if(this.state&&!keep) this.state.savedAt=Date.now();
-    if(!keep&&!this._noCloud&&typeof Cloud!=='undefined') Cloud.schedule();
+    if(!keep&&!this._noCloud&&EDITION!=='class'&&typeof Cloud!=='undefined') Cloud.schedule();
     if(!this.persistent) return;
     clearTimeout(this._t);
     const w=()=>{ try{ localStorage.setItem(STORE_KEY,JSON.stringify(this.state)); }catch(e){ this.persistent=false; } };
@@ -1798,6 +1827,7 @@ const Audio_ = (()=>{
   // speak text; resolves when finished (or after a safety timeout). Cancels anything already speaking.
   let slow=1; function setSlow(f){ slow=f||1; }
   function speak(text,lang='en',opt={}){
+    if(lang==='he'&&typeof personal==='function') text=personal(text);
     return new Promise(res=>{
       const token=++curToken;
       const rate=Math.max(.5,Math.min(1.2,(opt.rate || (lang==='he'?1:(prefs().rate||0.75)))*slow));
@@ -1911,6 +1941,184 @@ const letterTTS=L=>{ const v=(S.state.prefs.letterTTS||{})[L.id]; if(!v||v==='re
 async function sayLetterChar(ch,fallback){ const u=ch.toUpperCase(); if(LETTER_CLIPS[u]){ const ok=await Audio_.clip(LETTER_CLIPS[u]); if(ok) return; } return Audio_.speak(fallback||ch.toLowerCase(),'en',{rate:.75}); }
 const sayLetterName=(L)=>{ const v=letterTTS(L); return v==='rec'?sayLetterChar(L.id,L.tts):Audio_.speak(v,'en',{rate:.75}); };
 
+/* ================= CLASS EDITION: several children on one device ================= */
+// Noam's copy (EDITION 'noam') ignores almost all of this. The class copy (class.html, EDITION 'class'):
+//  - asks "who is playing?"; each child has a name, boy/girl, an optional English spelling and a 2-picture secret code
+//  - keeps each child's progress in this browser under its own key (englishQuest.p.<id>), never Noam's key
+//  - has no cloud save and no token
+//  - puts the child's name in the texts, and girl forms of the Hebrew for girls
+const isClass=EDITION==='class';
+let PROFILE=null;
+const PROFILES_KEY='englishQuest.profiles', CUR_KEY='englishQuest.current';
+const PSTORE=id=>'englishQuest.p.'+id;
+const isGirl=()=>isClass&&!!PROFILE&&PROFILE.g==='f';
+const kidEn=()=>isClass?((PROFILE&&PROFILE.en)||''):'Noam';
+const SECRET_PICS=['dog','cat','apple','banana','balloon','bus'];
+const IC_PERSON=svg('0 0 48 48',`<circle cx="24" cy="16" r="8" fill="#fff"/><path d="M9 41q2-13 15-13t15 13z" fill="#fff"/><path d="M33 8l6 6-6 6" fill="none" stroke="#FFC94A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+const Profiles={
+  list(){ try{ const l=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } },
+  saveList(l){ try{ localStorage.setItem(PROFILES_KEY,JSON.stringify(l)); return true; }catch(e){ return false; } },
+  add(p){ const l=this.list(); l.push(p); return this.saveList(l); },
+  update(p){ this.saveList(this.list().map(x=>x.id===p.id?p:x)); },
+  remove(id){ this.saveList(this.list().filter(x=>x.id!==id)); try{ localStorage.removeItem(PSTORE(id)); }catch(e){} },
+  // log a child in: their own storage key, then load their progress (a brand-new child starts fresh)
+  use(p){ PROFILE=p; STORE_KEY=PSTORE(p.id); S.load(); p.last=Date.now(); this.update(p); try{ sessionStorage.setItem(CUR_KEY,p.id); }catch(e){} },
+  // nobody logged in: a blank, never-saved state (pictures and words still need one)
+  logout(){ PROFILE=null; try{ sessionStorage.removeItem(CUR_KEY); }catch(e){} STORE_KEY='englishQuest.none'; S.persistent=false; S.state=S.defaults(); },
+  avatarOf(p){ let a={}; try{ a=(JSON.parse(localStorage.getItem(PSTORE(p.id))||'{}').avatar)||{}; }catch(e){}
+    return player({jersey:a.jersey,headband:a.headband,shoes:a.shoes,ball:a.ballColor,pattern:a.ballPattern,hat:a.hat,hatColor:a.hatColor,medal:a.medal,girl:p.g==='f'}); },
+};
+
+/* ---------- names and girl forms in every text ---------- */
+// Applied to all text that appears on screen (watched with a MutationObserver) and to Hebrew speech.
+// Phrases come first, then single words. Words match only as whole words (optionally after ו/ש).
+const FEM_PAIRS=[['איזה אלוף אתה','איזו אלופה את'],['איזה תותח אתה','איזו תותחית את'],['אלוף המגרש','אלופת המגרש'],['כוכב הסל','כוכבת הסל'],
+  ['כמו שחקן מקצוען','כמו שחקנית מקצוענית'],['השחקן שלי','השחקנית שלי'],['ידעתי שאתה יכול','ידעתי שאת יכולה'],['אתה מפציץ','את מפציצה'],
+  ['אתה בוער','את בוערת'],['אתה פשוט מצוין','את פשוט מצוינת'],['איזה אלוף','איזו אלופה'],
+  ['מוכן','מוכנה'],['אתה','את'],['בוא','בואי'],['הקשב','הקשיבי'],['שים','שימי'],['מצא','מצאי'],['בחר','בחרי'],['אלוף','אלופה'],['קרא','קראי'],
+  ['גע','געי'],['נסה','נסי'],['תסתכל','תסתכלי'],['תחשוב','תחשבי'],['לחץ','לחצי'],['יכול','יכולה'],['זכור','זכרי'],['קח','קחי'],['ענה','עני'],
+  ['מצוין','מצוינת'],['גיבור','גיבורה'],['מקצוען','מקצוענית'],['שחקן','שחקנית'],['תותח','תותחית'],['כוכב','כוכבת']];
+const HEB='א-ת';
+const FEM_RES=FEM_PAIRS.map(([m,f])=>[new RegExp(`(^|[^${HEB}])([וש]?)${m}(?=[^${HEB}]|$)`,'g'),`$1$2${f}`]);
+function personal(s){
+  if(!isClass||!s||typeof s!=='string') return s;
+  const name=PROFILE?PROFILE.name:'';
+  s=s.replace(/נו-ע-מי-קו/g,name?`${name}! ${name}`:'').replace(/נועמיקו|נועם/g,name||'');
+  if(isGirl()) for(const [re,to] of FEM_RES) s=s.replace(re,to);
+  return s;
+}
+function personalizeTree(root){
+  if(!isClass||!PROFILE||!root) return;
+  if(root.nodeType===3){ const t=personal(root.nodeValue); if(t!==root.nodeValue) root.nodeValue=t; return; }
+  if(root.nodeType!==1) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){ if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) continue; const t=personal(n.nodeValue); if(t!==n.nodeValue) n.nodeValue=t; }
+}
+
+/* ---------- saving safely on this device ---------- */
+function storageOK(){ try{ const k='__eq_test'; localStorage.setItem(k,'1'); localStorage.removeItem(k); return true; }catch(e){ return false; } }
+const inAppBrowser=()=>/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|; wv\)/i.test(navigator.userAgent||'');
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function storageNote(){
+  if(!storageOK()) return `<div class="savewarn bad">⚠️ הדפדפן הזה לא שומר התקדמות (אולי גלישה פרטית). פתחו את הקישור בדפדפן רגיל, אחרת ההתקדמות תימחק כשסוגרים את הדף.</div>`;
+  if(inAppBrowser()) return `<div class="savewarn bad">⚠️ הקישור נפתח בתוך אפליקציה (וואטסאפ / אינסטגרם…). כדי שההתקדמות תישמר, פתחו אותו בספארי או בכרום.</div>`;
+  if(isIOS()&&!standalone()) return `<div class="savewarn">💡 טיפ להורים: באייפון, בספארי לחצו על "שיתוף" ← "הוספה למסך הבית". כך ההתקדמות נשמרת גם אם לא משחקים כמה ימים.</div>`;
+  return '';
+}
+
+/* ---------- screens ---------- */
+function WhoScreen(){
+  Profiles.logout(); G=null;
+  const l=Profiles.list().sort((a,b)=>(b.last||0)-(a.last||0));
+  if(!l.length) return NewProfile();
+  const n=el(`<div class="screen who">
+    <div class="whohead"><div class="brand" dir="ltr">${ball()}<span>ENGLISH <em>QUEST</em></span></div><h1>מי משחק עכשיו?</h1></div>
+    ${storageNote()}
+    <div class="whogrid">${l.map(p=>`<button class="whocard" data-id="${p.id}"><span class="wav">${Profiles.avatarOf(p)}</span><b>${esc(p.name)}</b></button>`).join('')}
+      <button class="whocard new" id="newP"><span class="wav plus">+</span><b>שחקן חדש / שחקנית חדשה</b></button></div>
+    <div class="row center" style="margin-top:14px"><button class="btn ghost small holdbtn" id="whoAdmin"><i></i>להורים (החזיקו 3 שניות)</button></div>
+  </div>`);
+  mount(n);
+  $$('.whocard[data-id]',n).forEach(b=>b.onclick=()=>PicLogin(l.find(p=>p.id===b.dataset.id)));
+  $('#newP',n).onclick=()=>NewProfile();
+  holdToOpen($('#whoAdmin',n),DeviceAdmin);
+}
+// secret code: tap 2 pictures in order
+function picPad(id){ return `<div class="picpad" id="${id}">${SECRET_PICS.map(w=>`<button class="picbtn" data-p="${w}" aria-label="תמונה">${picFor(C.word(w))}</button>`).join('')}</div>`; }
+function PicLogin(p){
+  const girl=p.g==='f';
+  const n=el(`<div class="screen who"><div class="topbar"><button class="iconbtn" id="back" aria-label="חזרה">${IC.back}</button></div>
+    <div class="whohead"><span class="wav big">${Profiles.avatarOf(p)}</span><h1>שלום, ${esc(p.name)}!</h1><p>${girl?'בחרי':'בחר'} את 2 התמונות הסודיות שלך, לפי הסדר</p></div>
+    <div class="codeslots"><span></span><span></span></div>${picPad('pad')}
+    <div class="row center" id="forgot" hidden><button class="btn ghost small" id="forgotBtn">שכחתי את התמונות</button></div></div>`);
+  mount(n); $('#back',n).onclick=WhoScreen;
+  let picked=[], fails=0;
+  $$('.picbtn',n).forEach(b=>b.onclick=()=>{
+    if(picked.length>=2) return; picked.push(b.dataset.p); Audio_.sfx('tap');
+    const slots=$$('.codeslots span',n); slots[picked.length-1].innerHTML=picFor(C.word(b.dataset.p));
+    if(picked.length<2) return;
+    if(picked[0]===p.code[0]&&picked[1]===p.code[1]){ Audio_.sfx('correct'); Profiles.use(p); setTimeout(()=>{ Home(); toast(personal('כיף שחזרת, נועמיקו!'),'good',1800); },350); }
+    else { fails++; Audio_.sfx('soft'); const c=$('.codeslots',n); c.classList.remove('wrong'); void c.offsetWidth; c.classList.add('wrong');
+      toast('לא הצליח. נסו שוב!','soft',1400); setTimeout(()=>{ picked=[]; slots.forEach(s=>s.innerHTML=''); },600); if(fails>=2) $('#forgot',n).hidden=false; }
+  });
+  $('#forgotBtn',n).onclick=()=>{ const o=sheet(`<h2>שכחת את התמונות?</h2><p>בקשו ממבוגר להחזיק את הכפתור 3 שניות, והתמונות יופיעו.</p>
+      <div class="row center"><button class="btn lav holdbtn" id="hold"><i></i>להחזיק כאן</button></div><div id="reveal" class="codeslots" hidden></div>`);
+    holdToOpen($('#hold',o),()=>{ const r=$('#reveal',o); r.hidden=false; r.innerHTML=p.code.map(w=>`<span>${picFor(C.word(w))}</span>`).join(''); }); };
+}
+function NewProfile(){
+  const st={name:'',g:'',en:'',code:[]};
+  const n=el(`<div class="screen who"><div class="topbar">${Profiles.list().length?`<button class="iconbtn" id="back" aria-label="חזרה">${IC.back}</button>`:''}</div>
+    <div class="whohead"><div class="brand" dir="ltr">${ball()}<span>ENGLISH <em>QUEST</em></span></div><h1>שחקן חדש / שחקנית חדשה</h1></div>
+    ${storageNote()}
+    <div class="newform">
+      <label class="fl">איך קוראים לך?<input id="nm" maxlength="16" autocomplete="off" placeholder="השם שלך"></label>
+      <div class="fl">אני…<div class="row center"><button class="btn gbtn" data-g="m">בן</button><button class="btn gbtn" data-g="f">בת</button></div></div>
+      <label class="fl">השם שלך באנגלית <small>(לא חובה. אפשר לבקש עזרה מאבא או מאמא. בשביל המשחק "השם שלי")</small><input id="en" maxlength="14" dir="ltr" autocomplete="off" autocapitalize="words" placeholder="Noa"></label>
+      <div class="fl">התמונות הסודיות שלך: ${'בוחרים 2 תמונות לפי הסדר. כדאי לזכור אותן!'}
+        <div class="codeslots"><span></span><span></span></div>${picPad('pad')}
+        <div class="row center"><button class="btn ghost small" id="clr">לבחור מחדש</button></div></div>
+      <div class="row center"><button class="btn big mint" id="go">יאללה, מתחילים!</button></div>
+    </div></div>`);
+  mount(n); const bk=$('#back',n); if(bk) bk.onclick=WhoScreen;
+  $$('.gbtn',n).forEach(b=>b.onclick=()=>{ st.g=b.dataset.g; $$('.gbtn',n).forEach(x=>x.classList.toggle('on',x===b)); Audio_.sfx('tap'); });
+  const slots=$$('.codeslots span',n);
+  $$('.picbtn',n).forEach(b=>b.onclick=()=>{ if(st.code.length>=2) return; st.code.push(b.dataset.p); slots[st.code.length-1].innerHTML=picFor(C.word(b.dataset.p)); Audio_.sfx('tap'); });
+  $('#clr',n).onclick=()=>{ st.code=[]; slots.forEach(s=>s.innerHTML=''); };
+  $('#go',n).onclick=()=>{
+    st.name=$('#nm',n).value.trim().replace(/[<>&"']/g,'');
+    st.en=$('#en',n).value.replace(/[^A-Za-z]/g,''); if(st.en) st.en=st.en[0].toUpperCase()+st.en.slice(1).toLowerCase();
+    if(!st.name){ toast('צריך לכתוב את השם','soft',1600); $('#nm',n).focus(); return; }
+    if(Profiles.list().some(p=>p.name===st.name)){ toast('כבר יש שחקן עם השם הזה במכשיר. אפשר להוסיף אות או שם משפחה','soft',2600); return; }
+    if(!st.g){ toast('בוחרים: בן או בת','soft',1600); return; }
+    if(st.code.length<2){ toast('בוחרים 2 תמונות סודיות','soft',1600); return; }
+    const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:st.name,g:st.g,en:st.en,code:st.code.slice(),created:Date.now()};
+    if(!Profiles.add(p)){ toast('הדפדפן לא מאפשר לשמור. פתחו בדפדפן רגיל.','soft',2600); return; }
+    Profiles.use(p); S.save(true); Home(); confetti(50); Audio_.sfx('achieve');
+  };
+}
+// press-and-hold button (keeps children out of grown-up screens)
+function holdToOpen(b,fn){ if(!b) return; const bar=$('i',b); let t=null;
+  const start=e=>{ e.preventDefault(); if(bar){ bar.style.transition='width 3s linear'; bar.style.width='100%'; } t=setTimeout(()=>{ stop(); fn(); },3000); };
+  const stop=()=>{ clearTimeout(t); if(bar){ bar.style.transition='none'; bar.style.width='0'; } };
+  b.addEventListener('pointerdown',start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop)); }
+// grown-ups: see each child's secret pictures, delete a profile
+function DeviceAdmin(){
+  const l=Profiles.list();
+  const n=el(`<div class="screen parent"><div class="prow"><button class="pbtn" id="back">← חזרה</button><h1 style="margin:0 10px">להורים · השחקנים במכשיר הזה</h1></div>
+    <div class="insight">כל ההתקדמות נשמרת רק בדפדפן הזה, במכשיר הזה. רענון הדף או סגירה שלו לא מוחקים אותה. היא נמחקת רק אם מוחקים את נתוני הגלישה, משתמשים בגלישה פרטית, או מוחקים שחקן כאן. באייפון כדאי להוסיף את המשחק למסך הבית (בספארי: שיתוף ← הוספה למסך הבית). לגיבוי: נכנסים כשחקן ← הגדרות ← אזור הורים ← ייצוא.</div>
+    <table class="ptable"><tr><th>שם</th><th>באנגלית</th><th>תמונות סודיות</th><th>נקודות</th><th></th></tr>
+    ${l.map(p=>{ let pts=0; try{ pts=(JSON.parse(localStorage.getItem(PSTORE(p.id))||'{}').stars)||0; }catch(e){}
+      return `<tr><td>${esc(p.name)} (${p.g==='f'?'בת':'בן'})</td><td dir="ltr">${esc(p.en||'—')}</td><td><span class="mini">${p.code.map(w=>picFor(C.word(w))).join('')}</span></td><td>${pts}</td><td><button class="pbtn sec" data-del="${p.id}">מחיקה</button></td></tr>`; }).join('')||'<tr><td colspan="5">אין עדיין שחקנים</td></tr>'}
+    </table><p class="note" id="delMsg"></p></div>`);
+  mount(n,'parent'); $('#back',n).onclick=WhoScreen;
+  let armed=null; $$('[data-del]',n).forEach(b=>b.onclick=()=>{ const id=b.dataset.del, p=l.find(x=>x.id===id);
+    if(armed!==id){ armed=id; $('#delMsg',n).textContent=`לחיצה נוספת על "מחיקה" תמחק את ${p.name} ואת כל ההתקדמות שלו/שלה מהמכשיר.`; return; }
+    Profiles.remove(id); DeviceAdmin(); });
+}
+// extra tools in the parent area (class edition): no cloud section, profile info instead
+function classParentTools(n){
+  const h=$$('h2',n).find(x=>/^שמירה בענן/.test(x.textContent));
+  if(h){ let e=h; while(e){ const nx=e.nextElementSibling; const last=e.id==='ghLinkBox'; e.remove(); if(last) break; e=nx; } }
+  const b=$$('h2',n).find(x=>/^גיבוי ושחזור/.test(x.textContent));
+  if(b) b.insertAdjacentHTML('beforebegin',`<h2>השחקן במכשיר</h2><div class="insight">משחק עכשיו: <b>${esc(PROFILE.name)}</b>${PROFILE.en?` (<span dir="ltr">${esc(PROFILE.en)}</span>)`:''}. ההתקדמות של כל ילד נשמרת בנפרד, בדפדפן הזה בלבד. כדי להעביר למכשיר אחר: ייצוא כאן, וייבוא אחרי שנכנסים לאותו שחקן במכשיר השני.</div>
+    <div class="prow"><button class="pbtn sec" id="switchP">החלפת שחקן</button></div>`);
+  const sp=$('#switchP',n); if(sp) sp.onclick=WhoScreen;
+}
+function classBoot(){
+  document.documentElement.lang='he'; document.documentElement.dir='rtl';
+  try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){}
+  // names and girl forms in everything that appears on screen
+  new MutationObserver(ms=>{ if(!PROFILE) return; for(const m of ms) m.addedNodes.forEach(personalizeTree); }).observe(document.body,{childList:true,subtree:true});
+  // a refresh keeps the same child logged in (this tab only)
+  S.persistent=false; S.state=S.defaults();
+  let cur=null; try{ cur=sessionStorage.getItem(CUR_KEY); }catch(e){}
+  const p=cur&&Profiles.list().find(x=>x.id===cur);
+  try{ if(p){ Profiles.use(p); Home(); } else WhoScreen(); }
+  catch(e){ console.error(e); app().innerHTML='<div class="screen"><h2>אופס! משהו השתבש.</h2><button class="btn" onclick="location.reload()">לנסות שוב</button></div>'; }
+}
+
 /* ================= UI ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
@@ -1954,7 +2162,7 @@ function milestone(title,text,art){
 /* ---------- avatar helpers ---------- */
 const av=()=>S.state.avatar;
 const bobAv=(mood)=>bob({mood:mood||av().robotMood,hat:av().robotHat,body:av().robotBody});
-const playerAv=()=>player({jersey:av().jersey,headband:av().headband,shoes:av().shoes,ball:av().ballColor,pattern:av().ballPattern,hat:av().hat,hatColor:av().hatColor,medal:av().medal});
+const playerAv=()=>player({jersey:av().jersey,headband:av().headband,shoes:av().shoes,ball:av().ballColor,pattern:av().ballPattern,hat:av().hat,hatColor:av().hatColor,medal:av().medal,girl:isGirl()});
 const ballAv=()=>ball({color:av().ballColor,pattern:av().ballPattern});
 function ballLetter(ch){ return svg('0 0 100 100',ballBody(av().ballColor||'#F28C28',av().ballPattern)+`<circle cx="50" cy="50" r="25" fill="#FFF9EB" ${OL}/><g transform="translate(30 25) scale(.4)">${glyphInner(ch)}</g>`); }
 function jerseyLetter(ch,c){ return jersey(c,`<g transform="translate(32 33) scale(.36)">${glyphInner(ch)}</g>`); }
@@ -1979,7 +2187,7 @@ const WORLDS=[
 const GAME_DESC={hunter:'שומעים שם של אות וקולעים את הכדור הנכון',detective:'b או d? השופט מחליט!',lab:'שם האות, וצלילים בתוך מילים',first:'באיזה צליל מתחילה המילה?',
   factory:'מתאימים חולצה של אות גדולה לקטנה',jungle:'שומעים מילה ומוצאים תמונה',whats:'רואים תמונה ובוחרים מה שומעים',heb2en:'מילה בעברית ← בוחרים באנגלית',en2heb:'שומעים באנגלית ← בוחרים בעברית',
   memory:'מוצאים זוגות של קלפים',chest:'קולעים לסל הנכון',
-  exam:'14 שאלות מכל החומר למבחן',cognates:'balloon, bus, gorilla… שומעים, מזהים ובוחרים אות ראשונה',reading:'קוראים מילה ובוחרים מה היא אומרת',name:'בונים את השם Noam אות אחרי אות',
+  exam:'14 שאלות מכל החומר למבחן',cognates:'balloon, bus, gorilla… שומעים, מזהים ובוחרים אות ראשונה',reading:'קוראים מילה ובוחרים מה היא אומרת',name:'בונים את השם שלי באנגלית, אות אחרי אות',
   colors:'שומעים צבע וצובעים את החולצה',
   pro:'ערבוב של כל משחקי המילים הקשים',proListen:'שומעים מילה ובוחרים תמונה או עברית',proSay:'רואים תמונה או עברית ובוחרים מה שומעים'};
 const GAME_ICON={hunter:()=>ballLetter('a'),detective:()=>badgeArt('bd','#FF9D91'),lab:()=>whistle('#FFC94A'),first:()=>tileLetter('g'),factory:()=>jerseyLetter('B','#3d7df2'),jungle:()=>hoop(true),
@@ -1998,6 +2206,7 @@ function Home(){
       <span class="grow"></span>${counters()}
       <button class="iconbtn" id="musicBtn" aria-label="מוזיקה">${S.state.prefs.music?IC.music:IC.musicOff}</button>
       <button class="iconbtn" id="gearBtn" aria-label="הגדרות">${IC.gear}</button>
+      ${isClass?`<button class="iconbtn" id="whoBtn" aria-label="החלפת שחקן">${IC_PERSON}</button>`:''}
     </header>
     <section class="arena">
       <svg class="mascot" viewBox="0 0 480 280" aria-hidden="true">
@@ -2049,7 +2258,7 @@ function Home(){
   $('#play',n).onclick=()=>startGame('daily');
   $$('.world',n).forEach(b=>b.onclick=()=>openWorld(WORLDS.find(w=>w.id===b.dataset.w)));
   $('#locker',n).onclick=Locker; $('#badges',n).onclick=Achievements; $('#learn',n).onclick=()=>Learn();
-  $('#gearBtn',n).onclick=Settings;
+  $('#gearBtn',n).onclick=Settings; if(isClass) $('#whoBtn',n).onclick=()=>{ S.save(true); WhoScreen(); };
   $('#musicBtn',n).onclick=e=>{ Audio_.setMusic(!S.state.prefs.music); e.currentTarget.innerHTML=S.state.prefs.music?IC.music:IC.musicOff; };
   mount(n);
 }
@@ -2058,7 +2267,7 @@ function openWorld(w){
   S.state.counters.worlds[w.id]=1; S.save();
   if(w.games.length===1){ w.games[0]==='memory'?Memory():startGame(w.games[0]); return; }
   const reco=bdRecommended();
-  const o=sheet(`<h2>${worldIcon(w.icon,w.c)}${w.he}</h2><div class="gamelist">${w.games.map(g=>`<button class="gamecard" data-g="${g}"><span class="gi">${GAME_ICON[g]()}</span><span><b>${MODES[g].he}${g==='detective'&&reco?' ⭐':''}</b><span>${GAME_DESC[g]}</span></span></button>`).join('')}</div>
+  const o=sheet(`<h2>${worldIcon(w.icon,w.c)}${w.he}</h2><div class="gamelist">${w.games.filter(g=>g!=='name'||kidEn()).map(g=>`<button class="gamecard" data-g="${g}"><span class="gi">${GAME_ICON[g]()}</span><span><b>${MODES[g].he}${g==='detective'&&reco?' ⭐':''}</b><span>${GAME_DESC[g]}</span></span></button>`).join('')}</div>
     ${w.note?`<p class="note" style="font-size:15px;margin:12px 4px 0">${w.note}</p>`:''}
     <div class="row center" style="margin-top:14px"><button class="btn ghost small" style="color:var(--ink);background:#eee" data-x>סגור</button></div>`);
   $$('[data-g]',o).forEach(b=>b.onclick=()=>{ o.remove(); const g=b.dataset.g; g==='name'?NameGame():g==='memory'?Memory():startGame(g); });
@@ -2469,17 +2678,18 @@ function Memory(){
 
 /* ================= NAME BUILDER (exam: write your name in English) ================= */
 // Only tapping, no typing: the child builds NOAM / Noam from shuffled letter tiles, then is invited to write it on paper.
-const CHILD_NAME='Noam';
+const childName=()=>kidEn();
 function NameGame(round=0){
   PRO=false; G=null;
+  const CHILD_NAME=childName(); if(!CHILD_NAME){ Home(); return; }
   const ROUNDS=[{word:CHILD_NAME.toUpperCase(),ghost:true},{word:CHILD_NAME,ghost:true},{word:CHILD_NAME,ghost:false}];
   const R=ROUNDS[round], target=R.word.split(''), upper=round===0;
   const extra=(upper?['B','D','G']:['b','d','g']).filter(c=>!target.includes(c)).slice(0,2);
   const tiles=shuffle(target.concat(extra));
   const n=el(`<div class="screen game"><div class="game-top"><button class="iconbtn" id="homeBtn" aria-label="הביתה">${IC.home}</button>
     <span class="stepcount">סיבוב ${round+1} מתוך ${ROUNDS.length}</span><div class="progress"><i style="width:${Math.round(round/ROUNDS.length*100)}%"></i></div>${counters().split('</span>')[0]}</span></div>
-    <div class="stage">${instrHTML(round===0?'בונים את השם שלי באותיות גדולות':R.ghost?'עכשיו: אות גדולה ואז אותיות קטנות':'ועכשיו בלי עזרה! איך כותבים Noam?')}
-    <div class="nameslots" dir="ltr">${target.map((ch,i)=>`<div class="nslot" data-i="${i}">${R.ghost?`<div class="ghost">${glyph(ch)}</div>`:''}</div>`).join('')}</div>
+    <div class="stage">${instrHTML(round===0?'בונים את השם שלי באותיות גדולות':R.ghost?'עכשיו: אות גדולה ואז אותיות קטנות':`ועכשיו בלי עזרה! איך כותבים <span class="en" dir="ltr">${CHILD_NAME}</span>?`)}
+    <div class="nameslots" dir="ltr" style="--n:${target.length}">${target.map((ch,i)=>`<div class="nslot" data-i="${i}">${R.ghost?`<div class="ghost">${glyph(ch)}</div>`:''}</div>`).join('')}</div>
     <div class="ntiles" dir="ltr">${tiles.map((ch,i)=>`<button class="opt ntile" data-ch="${ch}" data-k="${i}" aria-label="${ch}"><div class="tile letter">${glyph(ch)}</div></button>`).join('')}</div>
     <div id="teach"></div><div class="next-row" id="nextRow"></div></div></div>`);
   mount(n); $('#homeBtn',n).onclick=Home;
@@ -2503,11 +2713,12 @@ function NameGame(round=0){
   });
 }
 function nameDone(n){
+  const CHILD_NAME=childName();
   const s=S.state; s.counters.modes.name=(s.counters.modes.name||0)+1; let ns=!s.stickers.s_name; if(ns) s.stickers.s_name=Date.now();
   s.sessions.push({t:Date.now(),mode:'name',n:3,first:0,assisted:0,taught:0,stars:0,ms:0}); S.save(true); confetti(60); Audio_.sfx('achieve');
   $('#nextRow',n).innerHTML=`<div style="text-align:center;max-width:520px"><h2 style="color:var(--gold);margin:4px">יודע לבנות את השם שלך!</h2>
    <div class="namewrite" dir="ltr">${CHILD_NAME.split('').map(ch=>`<div>${glyph(ch,{lines:true,anim:true})}</div>`).join('')}</div>
-   <p style="font-size:18px">עכשיו קח דף ועיפרון, ונסה לכתוב בעצמך: <b class="en" dir="ltr">Noam</b> — <span class="en" dir="ltr">N</span> גדולה, ואחריה <span class="en" dir="ltr">o a m</span> קטנות.</p>
+   <p style="font-size:18px">עכשיו קח דף ועיפרון, ונסה לכתוב בעצמך: <b class="en" dir="ltr">${CHILD_NAME}</b> — <span class="en" dir="ltr">${CHILD_NAME[0]}</span> גדולה${CHILD_NAME.length>1?`, ואחריה <span class="en" dir="ltr">${CHILD_NAME.slice(1).split('').join(' ')}</span> קטנות`:''}.</p>
    ${ns?`<div class="acc" style="margin:6px auto">${stickerArt('s_name')}<span>סמל קבוצה חדש!</span></div>`:''}
    <div class="row center"><button class="btn mint" id="again">עוד פעם!</button><button class="btn lav" id="home2">הביתה</button></div></div>`;
   $('#again',n).onclick=()=>NameGame(0); $('#home2',n).onclick=Home;
@@ -2768,11 +2979,13 @@ function Parent(tab){
   function doImport(txt){ try{ S.importJSON(txt); alertP('ההתקדמות יובאה בהצלחה ✓'); setTimeout(()=>Parent(),800); }catch(e){ alertP('הקובץ לא תקין — לא בוצע ייבוא.'); } }
   let armed=false; $('#reset',n).onclick=()=>{ if(!armed){ armed=true; $('#resetMsg',n).textContent='בטוחים? לחיצה נוספת תמחק את כל ההתקדמות, הנקודות וההישגים (ההגדרות יישמרו).'; setTimeout(()=>{armed=false; const m=$('#resetMsg'); if(m) m.textContent='';},6000); return; }
     S.reset(); alertP('ההתקדמות אופסה.'); setTimeout(()=>Parent(),600); };
+  if(isClass) classParentTools(n);
 }
 function alertP(msg){ toast(msg,'soft',2400); }
 
 /* ================= BOOT ================= */
 function boot(){
+  if(isClass){ classBoot(); return; }
   S.load(); Cloud.load();
   // newest copy wins: if the cloud has newer progress (e.g. from another device), load it and refresh the home screen
   // connect to the cloud save; if it fails (offline, weak in-app browser), retry every 30 s. Uploads wait until it succeeds.
