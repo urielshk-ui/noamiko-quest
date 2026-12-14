@@ -1644,7 +1644,7 @@ const COSMETICS={
   bg:[['auto',0],['court',0]],
 };
 /* ---- second season of rewards: a steeper unlock curve after the first 1300 points ----
-   Items open one by one along a ladder; the gap between unlocks grows (~150 → ~900 points), so early rewards come
+   Items open one by one along a ladder; the gap between unlocks grows (~100 → ~250 points; eased from the first version, which ran to ~34,000), so early rewards come
    every 1-2 games and the top ones take months. Metal tiers (bronze/silver/gold) come before the two-colour kits,
    and yellow-blue is the rarest. Points are never spent: reaching a number unlocks the item for good. */
 const TIERS=['bronze','silver','gold','rw','yk','gw','yb'];
@@ -1654,11 +1654,11 @@ const LADDER=(()=>{
            ['hatColor','#2b2b35'],['hat','beanie'],['bg','park'],['hatColor','#ffffff'],['hatColor','#8a5cf6'],['hat','bucket']];
   const bgs=['beach','gym','night','snow','arena','space','champ'];
   TIERS.forEach((t,i)=>{ ['jersey','ballColor','headband','shoes','robotBody','hatColor'].forEach(c=>L.push([c,t])); L.push(['bg',bgs[i]]); if(t==='gold') L.push(['hat','crown']); });
-  return L.map(([c,v],i)=>[c,v,Math.round((2300+150*i+6*i*i)/50)*50]);
+  return L.map(([c,v],i)=>[c,v,Math.round((2300+100*i+1.2*i*i)/50)*50]);
 })();
 LADDER.forEach(([c,v,cost])=>COSMETICS[c].push([v,cost]));
 // medals for the player: need points AND trophies (one trophy per finished daily game), so they can't be rushed
-const MEDALS=[['',0,0],['bronze',6000,20],['silver',14000,50],['gold',25000,100]];
+const MEDALS=[['',0,0],['bronze',3500,8],['silver',7000,20],['gold',11000,35]];
 const medalOpen=([v,pts,tr])=>S.state.stars>=pts&&S.state.crystals>=tr;
 const BG_HE={auto:'מתחלף לבד',court:'אולם הבית',street:'מגרש רחוב',park:'פארק בשקיעה',beach:'מגרש חוף',gym:'אולם בית הספר',night:'עיר בלילה',snow:'מגרש שלג',arena:'אצטדיון',space:'מגרש בחלל',champ:'אולם האלופים'};
 // newest unlocked background, for the "changes as you progress" option
